@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Talent Market Scout · Joveo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --brand:        #0f4c81;
+      --brand-light:  #1a6bb5;
+      --accent:       #f97316;
+      --bg:           #f1f5f9;
+      --card:         #ffffff;
+      --border:       #e2e8f0;
+      --text:         #0f172a;
+      --muted:        #64748b;
+      --green:        #059669;
+      --yellow:       #d97706;
+      --red:          #dc2626;
+      --radius:       14px;
+      --shadow:       0 4px 24px rgba(15,76,129,.08);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+    /* ── HEADER ── */
+    header{
+      background:var(--brand);
+      padding:0 40px;
+      height:62px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      box-shadow:0 2px 12px rgba(0,0,0,.18);
+    }
+    .logo{display:flex;align-items:center;gap:10px;}
+    .logo svg{flex-shrink:0;}
+    .logo-text{color:#fff;}
+    .logo-text h1{font-size:1.05rem;font-weight:700;letter-spacing:-.01em;}
+    .logo-text p{font-size:.72rem;opacity:.65;margin-top:1px;}
+    .header-badge{
+      background:rgba(255,255,255,.12);
+      color:#fff;
+      font-size:.72rem;
+      font-weight:600;
+      padding:4px 12px;
+      border-radius:20px;
+      border:1px solid rgba(255,255,255,.2);
+    }
+
+    /* ── LAYOUT ── */
+    .page{max-width:900px;margin:0 auto;padding:36px 20px 60px;}
+
+    /* ── HERO ── */
+    .hero{text-align:center;margin-bottom:36px;}
+    .hero h2{font-size:1.75rem;font-weight:800;color:var(--brand);letter-spacing:-.02em;}
+    .hero p{color:var(--muted);margin-top:8px;font-size:.95rem;}
+
+    /* ── CARD ── */
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      border:1px solid var(--border);
+      padding:32px 36px;
+      margin-bottom:24px;
+    }
+    .card-title{
+      font-size:.7rem;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:var(--muted);
+      margin-bottom:20px;
+    }
+
+    /* ── FORM ── */
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+    .form-grid.three{grid-template-columns:1fr 1fr 1fr;}
+    .field label{
+      display:block;
+      font-size:.72rem;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.06em;
+      color:var(--muted);
+      margin-bottom:7px;
+    }
+    .field input,.field select{
+      width:100%;
+      padding:11px 14px;
+      border:1.5px solid var(--border);
+      border-radius:9px;
+      font-size:.93rem;
+      font-family:'Inter',sans-serif;
+      color:var(--text);
+      background:#fff;
+      outline:none;
+      transition:border-color .18s,box-shadow .18s;
+    }
+    .field input:focus,.field select:focus{
+      border-color:var(--brand-light);
+      box-shadow:0 0 0 3px rgba(26,107,181,.12);
+    }
+    .form-footer{display:flex;justify-content:flex-end;margin-top:8px;}
+    .btn-primary{
+      background:var(--brand);
+      color:#fff;
+      border:none;
+      padding:12px 30px;
+      border-radius:9px;
+      font-size:.93rem;
+      font-weight:700;
+      cursor:pointer;
+      display:flex;align-items:center;gap:8px;
+      transition:background .18s,transform .1s,box-shadow .18s;
+      box-shadow:0 3px 12px rgba(15,76,129,.25);
+    }
+    .btn-primary:hover{background:var(--brand-light);box-shadow:0 4px 16px rgba(15,76,129,.35);}
+    .btn-primary:active{transform:scale(.98);}
+    .btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+    .btn-ghost{
+      background:transparent;
+      border:1.5px solid var(--border);
+      color:var(--muted);
+      padding:10px 22px;
+      border-radius:9px;
+      font-size:.88rem;
+      font-weight:600;
+      cursor:pointer;
+      transition:background .15s;
+    }
+    .btn-ghost:hover{background:var(--bg);}
+
+    /* ── STATUS BAR ── */
+    #status-bar{
+      display:none;
+      align-items:center;
+      gap:12px;
+      padding:14px 20px;
+      border-radius:10px;
+      margin-bottom:20px;
+      font-size:.88rem;
+      font-weight:600;
+      border:1px solid transparent;
+    }
+    #status-bar.running{display:flex;background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8;}
+    #status-bar.paused {display:flex;background:#fffbeb;border-color:#fde68a;color:#92400e;}
+    #status-bar.done   {display:flex;background:#f0fdf4;border-color:#bbf7d0;color:#166534;}
+    #status-bar.error  {display:flex;background:#fef2f2;border-color:#fecaca;color:#991b1b;}
+    .spinner{width:18px;height:18px;border:2.5px solid #bfdbfe;border-top-color:#1d4ed8;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+
+    /* ── CLARIFY ── */
+    #clarify-panel{display:none;}
+    .agent-bubble{
+      background:linear-gradient(135deg,#eff6ff 0%,#e0f2fe 100%);
+      border:1px solid #bfdbfe;
+      border-radius:0 12px 12px 12px;
+      padding:16px 20px;
+      margin-bottom:24px;
+      font-size:.93rem;
+      color:#1e3a5f;
+      position:relative;
+    }
+    .agent-bubble::before{
+      content:'🤖 Agent';
+      display:block;
+      font-size:.7rem;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.06em;
+      color:var(--brand);
+      margin-bottom:6px;
+    }
+    .q-row{margin-bottom:18px;}
+    .q-row .q-label{
+      font-size:.88rem;
+      font-weight:600;
+      color:var(--text);
+      margin-bottom:8px;
+      display:flex;align-items:flex-start;gap:8px;
+    }
+    .q-num{
+      background:var(--brand);
+      color:#fff;
+      border-radius:50%;
+      width:20px;height:20px;
+      font-size:.7rem;
+      font-weight:700;
+      display:flex;align-items:center;justify-content:center;
+      flex-shrink:0;
+      margin-top:1px;
+    }
+    .q-row input{
+      width:100%;padding:11px 14px;
+      border:1.5px solid var(--border);
+      border-radius:9px;
+      font-size:.93rem;
+      font-family:'Inter',sans-serif;
+      outline:none;
+      transition:border-color .18s,box-shadow .18s;
+    }
+    .q-row input:focus{border-color:var(--brand-light);box-shadow:0 0 0 3px rgba(26,107,181,.12);}
+
+    /* ── BRIEF ── */
+    #brief-panel{display:none;}
+
+    /* Stats row */
+    .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;}
+    .stat{
+      background:var(--bg);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:18px 16px;
+      text-align:center;
+    }
+    .stat .num{font-size:2rem;font-weight:800;color:var(--brand);line-height:1;}
+    .stat .lbl{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-top:6px;}
+
+    /* Outlook */
+    .outlook-row{
+      display:flex;align-items:center;gap:14px;
+      padding:16px 20px;
+      border-radius:12px;
+      margin-bottom:24px;
+      border:1px solid transparent;
+    }
+    .outlook-row.Competitive{background:#fffbeb;border-color:#fde68a;}
+    .outlook-row.Favourable {background:#f0fdf4;border-color:#bbf7d0;}
+    .outlook-row.Hard       {background:#fef2f2;border-color:#fecaca;}
+    .outlook-pill{
+      padding:5px 14px;
+      border-radius:20px;
+      font-size:.8rem;
+      font-weight:700;
+      white-space:nowrap;
+      flex-shrink:0;
+    }
+    .outlook-row.Competitive .outlook-pill{background:#fef3c7;color:#92400e;}
+    .outlook-row.Favourable  .outlook-pill{background:#dcfce7;color:#166534;}
+    .outlook-row.Hard        .outlook-pill{background:#fee2e2;color:#991b1b;}
+    .outlook-reason{font-size:.88rem;color:var(--muted);}
+
+    /* Tabs */
+    .tabs{display:flex;gap:6px;margin-bottom:20px;border-bottom:2px solid var(--border);padding-bottom:0;}
+    .tab{
+      padding:9px 20px;
+      font-size:.85rem;
+      font-weight:600;
+      cursor:pointer;
+      border:none;background:transparent;
+      color:var(--muted);
+      border-bottom:3px solid transparent;
+      margin-bottom:-2px;
+      transition:color .15s;
+    }
+    .tab.active{color:var(--brand);border-bottom-color:var(--brand);}
+
+    /* Brief markdown styles */
+    #md-view{line-height:1.8;font-size:.93rem;}
+    #md-view h1{font-size:1.3rem;font-weight:800;color:var(--brand);margin:0 0 20px;padding-bottom:12px;border-bottom:2px solid var(--border);}
+    #md-view h2{font-size:.95rem;font-weight:700;color:var(--text);margin:24px 0 10px;text-transform:uppercase;letter-spacing:.05em;}
+    #md-view p{margin-bottom:12px;color:#334155;}
+    #md-view ul{padding-left:0;margin-bottom:12px;list-style:none;}
+    #md-view li{
+      padding:10px 14px 10px 42px;
+      margin-bottom:8px;
+      background:var(--bg);
+      border-radius:9px;
+      border:1px solid var(--border);
+      position:relative;
+      font-size:.88rem;
+      color:#334155;
+    }
+    #md-view li::before{
+      content:'→';
+      position:absolute;left:14px;
+      color:var(--brand);font-weight:700;
+    }
+    #md-view strong{color:var(--text);font-weight:700;}
+    #md-view em{color:var(--muted);font-style:normal;font-size:.82rem;}
+
+    /* Confidence badge inline */
+    #md-view li:has-text("[High]") { border-left:3px solid var(--green); }
+
+    /* JSON view */
+    #json-view{
+      display:none;
+      background:#0f172a;
+      color:#94a3b8;
+      padding:24px;
+      border-radius:10px;
+      font-family:'Fira Code','Cascadia Code',monospace;
+      font-size:.78rem;
+      line-height:1.7;
+      overflow:auto;
+      max-height:520px;
+      white-space:pre;
+    }
+
+    .footer-row{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:20px;border-top:1px solid var(--border);}
+    .footer-row span{font-size:.78rem;color:var(--muted);}
+
+    /* Responsive */
+    @media(max-width:600px){
+      .form-grid,.form-grid.three{grid-template-columns:1fr;}
+      .stats-grid{grid-template-columns:1fr 1fr;}
+      header{padding:0 20px;}
+      .card{padding:24px 20px;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+      <rect width="32" height="32" rx="8" fill="white" fill-opacity="0.15"/>
+      <circle cx="13" cy="13" r="6" stroke="white" stroke-width="2.2"/>
+      <line x1="17.5" y1="17.5" x2="24" y2="24" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <div class="logo-text">
+      <h1>Talent Market Scout</h1>
+      <p>Powered by LangGraph · Adzuna · Gemini</p>
+    </div>
+  </div>
+  <div class="header-badge">AI-powered · Real postings</div>
+</header>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <h2>Turn a hiring request into a market brief</h2>
+    <p>Live job postings · Pay bands · Top skills · Hiring difficulty — all in under 60 seconds</p>
+  </div>
+
+  <!-- INPUT CARD -->
+  <div class="card" id="input-card">
+    <div class="card-title">🔍 New Scouting Request</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Role *</label>
+        <input id="inp-role" type="text" placeholder="e.g. Data Analyst, Software Engineer"/>
+      </div>
+      <div class="field">
+        <label>Location *</label>
+        <input id="inp-location" type="text" placeholder="e.g. Bangalore, Austin TX"/>
+      </div>
+    </div>
+    <div class="form-grid three">
+      <div class="field">
+        <label>Seniority</label>
+        <select id="inp-seniority">
+          <option value="">Any level</option>
+          <option>Junior</option>
+          <option>Mid</option>
+          <option>Senior</option>
+          <option>Lead</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Work Mode</label>
+        <select id="inp-work-mode">
+          <option value="">Any</option>
+          <option>Remote</option>
+          <option>Hybrid</option>
+          <option>On-site</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Currency</label>
+        <select id="inp-currency">
+          <option value="">Auto-detect</option>
+          <option>USD</option>
+          <option>INR</option>
+          <option>GBP</option>
+          <option>EUR</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-footer">
+      <button class="btn-primary" id="btn-scout" onclick="startScout()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="white" stroke-width="1.8"/><line x1="10.5" y1="10.5" x2="14" y2="14" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+        Scout This Role
+      </button>
+    </div>
+  </div>
+
+  <!-- STATUS BAR -->
+  <div id="status-bar">
+    <div class="spinner" id="spinner"></div>
+    <span id="status-text">Fetching postings and analysing the market…</span>
+  </div>
+
+  <!-- CLARIFY CARD -->
+  <div class="card" id="clarify-panel">
+    <div class="card-title">💬 Clarification Needed</div>
+    <div class="agent-bubble" id="clarify-msg"></div>
+    <div id="questions-container"></div>
+    <div class="form-footer">
+      <button class="btn-primary" onclick="submitAnswers()">
+        Submit Answers →
+      </button>
+    </div>
+  </div>
+
+  <!-- BRIEF CARD -->
+  <div class="card" id="brief-panel">
+    <div class="card-title">📋 Market Brief</div>
+
+    <!-- Stats -->
+    <div class="stats-grid" id="stats-grid"></div>
+
+    <!-- Outlook -->
+    <div id="outlook-row"></div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('md',this)">Formatted Brief</button>
+      <button class="tab" onclick="switchTab('json',this)">JSON Output</button>
+    </div>
+
+    <div id="md-view"></div>
+    <pre id="json-view"></pre>
+
+    <div class="footer-row">
+      <span id="brief-meta"></span>
+      <button class="btn-ghost" onclick="newSearch()">← New Search</button>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+  let currentThreadId = null;
+
+  /* ── helpers ── */
+  function setStatus(type, text, spin) {
+    const bar = document.getElementById('status-bar');
+    bar.className = type;
+    document.getElementById('spinner').style.display = spin ? 'block' : 'none';
+    document.getElementById('status-text').textContent = text;
+  }
+
+  /* ── start ── */
+  async function startScout() {
+    const role     = document.getElementById('inp-role').value.trim();
+    const location = document.getElementById('inp-location').value.trim();
+    if (!role || !location) { alert('Please enter a Role and Location.'); return; }
+
+    document.getElementById('btn-scout').disabled = true;
+    document.getElementById('clarify-panel').style.display = 'none';
+    document.getElementById('brief-panel').style.display   = 'none';
+    setStatus('running', `Scouting "${role}" in "${location}"…`, true);
+
+    const res  = await fetch('/scout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        role, location,
+        seniority: document.getElementById('inp-seniority').value,
+        work_mode: document.getElementById('inp-work-mode').value,
+        currency:  document.getElementById('inp-currency').value,
+      })
+    });
+    const data = await res.json();
+    currentThreadId = data.thread_id;
+    handleState(data);
+  }
+
+  /* ── resume ── */
+  async function submitAnswers() {
+    const answers = Array.from(document.querySelectorAll('.answer-input'))
+                         .map(i => i.value.trim());
+    document.getElementById('clarify-panel').style.display = 'none';
+    setStatus('running', 'Resuming with your answers, fetching postings…', true);
+
+    const res  = await fetch('/resume', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ thread_id: currentThreadId, answers })
+    });
+    const data = await res.json();
+    handleState(data);
+  }
+
+  /* ── routing ── */
+  function handleState(data) {
+    if (data.status === 'paused') {
+      setStatus('paused', 'The agent needs a bit more detail — please answer below.', false);
+      showClarify(data);
+    } else if (data.status === 'done') {
+      setStatus('done', `✓ Brief ready — analysed ${data.postings_analysed} real postings.`, false);
+      showBrief(data);
+    } else if (data.status === 'running') {
+      setStatus('running', 'Analysing postings and writing the brief…', true);
+      setTimeout(pollResult, 2000);
+    } else {
+      setStatus('error', 'Something went wrong. Try again.', false);
+      document.getElementById('btn-scout').disabled = false;
+    }
+  }
+
+  async function pollResult() {
+    const res  = await fetch('/result?thread_id=' + currentThreadId);
+    const data = await res.json();
+    handleState(data);
+  }
+
+  /* ── clarify panel ── */
+  function showClarify(data) {
+    document.getElementById('clarify-msg').textContent = data.message || 'Please answer the questions below.';
+    const c = document.getElementById('questions-container');
+    c.innerHTML = '';
+    (data.questions || []).forEach((q, i) => {
+      c.innerHTML += `
+        <div class="q-row">
+          <div class="q-label"><span class="q-num">${i+1}</span>${q}</div>
+          <input class="answer-input" type="text" placeholder="Your answer…"/>
+        </div>`;
+    });
+    document.getElementById('clarify-panel').style.display = 'block';
+  }
+
+  /* ── brief panel ── */
+  function showBrief(data) {
+    // Stats
+    document.getElementById('stats-grid').innerHTML = `
+      <div class="stat">
+        <div class="num">${data.postings_analysed}</div>
+        <div class="lbl">Postings Analysed</div>
+      </div>
+      <div class="stat">
+        <div class="num">${data.fetch_rounds}</div>
+        <div class="lbl">Fetch Rounds</div>
+      </div>
+      <div class="stat">
+        <div class="num">${data.dedupe_removed}</div>
+        <div class="lbl">Dupes Removed</div>
+      </div>`;
+
+    // Outlook
+    const o  = data.hiring_outlook || '';
+    const oc = o.includes('Hard') ? 'Hard' : o;
+    document.getElementById('outlook-row').innerHTML = `
+      <div class="outlook-row ${oc}">
+        <span class="outlook-pill">${o}</span>
+        <span class="outlook-reason">${data.outlook_reason || ''}</span>
+      </div>`;
+
+    // Brief content
+    document.getElementById('md-view').innerHTML   = data.brief_html;
+    document.getElementById('json-view').textContent = data.brief_json;
+
+    // Meta footer
+    document.getElementById('brief-meta').textContent =
+      `${data.postings_analysed} postings · ${data.fetch_rounds} fetch round(s) · ${data.dedupe_removed} dupes removed`;
+
+    document.getElementById('brief-panel').style.display = 'block';
+    document.getElementById('btn-scout').disabled = false;
+    document.getElementById('brief-panel').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  /* ── tabs ── */
+  function switchTab(tab, el) {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('md-view').style.display   = tab === 'md'   ? 'block' : 'none';
+    document.getElementById('json-view').style.display = tab === 'json' ? 'block' : 'none';
+  }
+
+  /* ── new search ── */
+  function newSearch() {
+    document.getElementById('brief-panel').style.display   = 'none';
+    document.getElementById('clarify-panel').style.display = 'none';
+    document.getElementById('status-bar').className        = '';
+    document.getElementById('inp-role').value     = '';
+    document.getElementById('inp-location').value = '';
+    currentThreadId = null;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
