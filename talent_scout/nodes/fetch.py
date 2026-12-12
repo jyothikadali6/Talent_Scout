@@ -105,11 +105,16 @@ def fetch_node(state: dict) -> dict:
     incoming: list[dict] = []
 
     if llm is None:
-        # ── Offline / deterministic path ──────────────────────────────────
-        for title in plan["title_variants"][:3]:  # max 3 title variants
+        use_direct = True
+    else:
+        use_direct = True  # Always use direct fetch — faster, predictable, no extra LLM call
+
+    if use_direct:
+        # ── Direct fetch path (fast, no LLM overhead) ─────────────────────
+        for title in plan["title_variants"][:3]:
             if len(existing) + len(incoming) >= target:
                 break
-            for location in plan["locations"][:1]:  # only primary location
+            for location in plan["locations"][:1]:
                 if len(existing) + len(incoming) >= target:
                     break
                 result  = search_jobs.invoke({

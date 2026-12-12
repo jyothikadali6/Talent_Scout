@@ -108,38 +108,9 @@ def intake_node(state: dict) -> dict:
         "details":   request.get("details"),
     }
 
-    runner   = structured_llm(ClarifyDecision)
-    used_llm = runner is not None
-    decision = None
-
-    if runner is not None:
-        try:
-            decision = runner.invoke([
-                ("system", prompts.CLARIFY_SYSTEM),
-                ("human",  prompts.CLARIFY_USER.format(
-                    role=request["role"],
-                    location=request["location"],
-                    seniority=request["seniority"] or "any",
-                    work_mode=request["work_mode"] or "unspecified",
-                    currency=request["currency"] or "USD",
-                    details=request["details"] or "",
-                )),
-            ])
-            # If the LLM says clarification is needed but heuristic says no,
-            # trust the heuristic — prevents over-asking on clear requests.
-            if decision.needs_clarification and not _heuristic_decision(request).needs_clarification:
-                decision = ClarifyDecision(
-                    needs_clarification=False,
-                    reason="overridden by heuristic: request is specific enough",
-                    questions=[],
-                )
-        except Exception:
-            decision = None
-
-    if decision is None:
-        decision = _heuristic_decision(request)
-
-    normalised = _normalise_decision(decision, used_llm)
+    # Use heuristic only — fast, no API call, already handles all cases correctly.
+    decision   = _heuristic_decision(request)
+    normalised = _normalise_decision(decision, used_llm=False)
 
     return {
         "request":          request,
