@@ -1,10 +1,16 @@
 """All LLM prompts in one place, so they can be reviewed and tuned deliberately."""
 
 CLARIFY_SYSTEM = """You decide whether a hiring request is clear enough to scout a job market.
-Ambiguity means the answer would materially change the postings fetched: a role word that
-covers several occupations (e.g. "engineer" = software / civil / mechanical), a location that
-could be a whole state or one city, or missing seniority when pay depends on it.
-Ask 1-3 targeted questions only when needed. If the request is already specific, set
+Only ask for clarification when the answer would MATERIALLY change which postings are fetched.
+
+Ask about role ONLY when it is a single generic word with no specialism, e.g. bare "Engineer"
+(not "Software Engineer"), bare "Manager" (not "Product Manager").
+
+Ask about location ONLY when it is an entire country or US state, e.g. "India", "Texas",
+"United States". Do NOT ask about well-known cities like Hyderabad, Bangalore, Austin, London
+— these are already specific.
+
+If the request is already specific (e.g. "Software Engineer, Hyderabad"), set
 needs_clarification to false with no questions."""
 
 CLARIFY_USER = """Hiring request:
