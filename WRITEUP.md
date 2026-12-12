@@ -5,17 +5,7 @@
 The agent is a LangGraph `StateGraph` with 11 nodes, 4 conditional edges, a Send fan-out,
 and a LangGraph Store — all wired in `graph.py`.
 
-```
-START → intake → load_prefs → (clarify?) → clarify → plan → (approve?) → fetch
-                                         ↘ plan                             ↓
-                                                              route_fetch_or_send
-                                                              ↙              ↘
-                                                          broaden      Send × N batches
-                                                              ↓              ↓
-                                                            fetch    [analyse_batch × N]  ← parallel
-                                                                           ↓
-                                                                    merge_batches → brief → save_prefs → END
-```
+![Talent Market Scout Agent: LangGraph Architecture](assets/architecture.png)
 
 **State** (`state.py`) is a single typed `GraphState` with 17 documented fields:
 
