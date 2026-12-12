@@ -1,0 +1,89 @@
+{
+  "questions": [],
+  "clarification": [],
+  "postings_used": 19,
+  "raw_fetched": 44,
+  "dedupe_removed": 25,
+  "fetch_rounds": 1,
+  "analysis": {
+    "postings_total": 19,
+    "fresh_7d": 9,
+    "fresh_30d": 18,
+    "top_employers": [
+      {
+        "employer": "Flipkart",
+        "count": 1
+      },
+      {
+        "employer": "Swiggy",
+        "count": 1
+      },
+      {
+        "employer": "Zoho",
+        "count": 1
+      },
+      {
+        "employer": "Mu Sigma",
+        "count": 1
+      },
+      {
+        "employer": "PhonePe",
+        "count": 1
+      }
+    ],
+    "salary": {
+      "disclosed": 17,
+      "share_disclosed": 0.895,
+      "median": 1150000.0,
+      "p25": 1000000.0,
+      "p75": 1250000.0,
+      "currency": "INR"
+    },
+    "top_skills": [
+      {
+        "skill": "SQL",
+        "count": 19,
+        "share": 1.0
+      },
+      {
+        "skill": "Python",
+        "count": 13,
+        "share": 0.684
+      },
+      {
+        "skill": "Excel",
+        "count": 8,
+        "share": 0.421
+      },
+      {
+        "skill": "Statistics",
+        "count": 5,
+        "share": 0.263
+      },
+      {
+        "skill": "Tableau",
+        "count": 3,
+        "share": 0.158
+      },
+      {
+        "skill": "Communication",
+        "count": 3,
+        "share": 0.158
+      },
+      {
+        "skill": "Airflow",
+        "count": 2,
+        "share": 0.105
+      },
+      {
+        "skill": "ETL",
+        "count": 2,
+        "share": 0.105
+      }
+    ],
+    "batches": 1,
+    "batch_modes": [
+      "lexicon fallback"
+    ]
+  }
+}

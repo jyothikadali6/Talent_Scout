@@ -1,0 +1,94 @@
+{
+  "questions": [
+    {
+      "question": "Which kind of 'Engineer' is this \u2014 for example software, civil, mechanical, or another specialism?",
+      "field": "role"
+    },
+    {
+      "question": "Which part of 'Texas' should I scout \u2014 a specific city or metro, or the whole state/country?",
+      "field": "location"
+    }
+  ],
+  "clarification": [
+    {
+      "question": "Which kind of 'Engineer' is this \u2014 for example software, civil, mechanical, or another specialism?",
+      "answer": "Software Engineer",
+      "field": "role"
+    },
+    {
+      "question": "Which part of 'Texas' should I scout \u2014 a specific city or metro, or the whole state/country?",
+      "answer": "Austin, TX",
+      "field": "location"
+    }
+  ],
+  "postings_used": 14,
+  "raw_fetched": 88,
+  "dedupe_removed": 74,
+  "fetch_rounds": 2,
+  "analysis": {
+    "postings_total": 14,
+    "fresh_7d": 7,
+    "fresh_30d": 14,
+    "top_employers": [
+      {
+        "employer": "Oracle",
+        "count": 1
+      },
+      {
+        "employer": "Atlassian",
+        "count": 1
+      },
+      {
+        "employer": "Indeed",
+        "count": 1
+      },
+      {
+        "employer": "IBM",
+        "count": 1
+      },
+      {
+        "employer": "HPE",
+        "count": 1
+      }
+    ],
+    "salary": {
+      "disclosed": 14,
+      "share_disclosed": 1.0,
+      "median": 130000.0,
+      "p25": 117000.0,
+      "p75": 150000.0,
+      "currency": "USD"
+    },
+    "top_skills": [
+      {
+        "skill": "Java",
+        "count": 7,
+        "share": 0.5
+      },
+      {
+        "skill": "Python",
+        "count": 6,
+        "share": 0.429
+      },
+      {
+        "skill": "AWS",
+        "count": 5,
+        "share": 0.357
+      },
+      {
+        "skill": "SQL",
+        "count": 3,
+        "share": 0.214
+      },
+      {
+        "skill": "C++",
+        "count": 2,
+        "share": 0.143
+      }
+    ],
+    "batches": 1,
+    "batch_modes": [
+      "lexicon fallback"
+    ]
+  }
+}

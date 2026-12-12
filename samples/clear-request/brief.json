@@ -1,0 +1,61 @@
+{
+  "role": "Data Analyst",
+  "location": "Bangalore",
+  "summary": "The market for Data Analyst in Bangalore shows 19 relevant postings in the window, with pay disclosed in 90% of them. Median annualised pay sits at INR 1,150,000, with the middle 50% between 1,000,000 and 1,250,000.",
+  "insights": [
+    {
+      "text": "19 relevant postings for this role in the analysed window; 9 posted in the last 7 days.",
+      "confidence": "High",
+      "postings_behind": 19
+    },
+    {
+      "text": "Top hiring employers: Flipkart (1), Swiggy (1), Zoho (1).",
+      "confidence": "High",
+      "postings_behind": 19
+    },
+    {
+      "text": "Pay is disclosed in 17/19 postings (90%); annualised middle 50% spans INR 1,000,000 to 1,250,000.",
+      "confidence": "High",
+      "postings_behind": 17
+    },
+    {
+      "text": "SQL appears in 19 postings (100%).",
+      "confidence": "High",
+      "postings_behind": 19
+    },
+    {
+      "text": "Python appears in 13 postings (68%).",
+      "confidence": "Medium",
+      "postings_behind": 13
+    },
+    {
+      "text": "Excel appears in 8 postings (42%).",
+      "confidence": "Medium",
+      "postings_behind": 8
+    }
+  ],
+  "recommendations": {
+    "job_title": "Data Analyst",
+    "salary_band": "INR 1,000,000 - 1,250,000 per year (median 1,150,000)",
+    "top_skills": [
+      "SQL",
+      "Python",
+      "Excel",
+      "Statistics"
+    ],
+    "rationale": "Derived directly from posting frequencies and pay percentiles."
+  },
+  "hiring_outlook": "Competitive",
+  "outlook_reason": "19 active postings with a disclosed-pay median of INR 1,150,000; a contested market.",
+  "run_notes": {
+    "questions_asked": [],
+    "answers_given": [],
+    "postings_analysed": 19,
+    "assumptions": [
+      "Salaries normalised to annual figures using 2080 hours/year and 12 months/year.",
+      "Currencies converted with static rates into INR.",
+      "25 duplicate or off-target postings removed.",
+      "0 fetched postings excluded as off-topic for the final role focus."
+    ]
+  }
+}

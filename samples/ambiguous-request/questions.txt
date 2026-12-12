@@ -1,0 +1,20 @@
+AGENT> Which kind of 'Engineer' is this — for example software, civil, mechanical, or another specialism?
+AGENT> Which part of 'Texas' should I scout — a specific city or metro, or the whole state/country?
+USER> Software Engineer
+USER> Austin, TX
+AGENT> Approve this search plan?
+PLAN> {
+  "role_focus": "Software Engineer",
+  "title_variants": [
+    "Software Engineer",
+    "Software Engineer Specialist"
+  ],
+  "locations": [
+    "Austin, TX"
+  ],
+  "country": "us",
+  "days_back": 30,
+  "target_postings": 50,
+  "notes": "deterministic fallback plan"
+}
+USER> approved
