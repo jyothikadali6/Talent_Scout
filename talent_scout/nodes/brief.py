@@ -132,7 +132,10 @@ def brief_node(state: dict) -> dict:
     brief = None
     runner = structured_llm(Brief)
     if runner is not None:
-        titles = "\n".join(f"- {p.get('title', '')} @ {p.get('company', '')}" for p in postings[:20])
+        titles = "\n".join(
+            f"- {p.get('title', '')} @ {p.get('company', '')}"
+            for p in postings[:10]  # limit to 10 sample titles for speed
+        )
         clarification = state.get("clarification") or []
         clar_text = "; ".join(f"Q: {c['question']} A: {c['answer']}" for c in clarification) or "none"
         try:

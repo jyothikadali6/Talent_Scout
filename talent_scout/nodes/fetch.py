@@ -11,7 +11,8 @@ from ..tools import search_jobs
 
 MIN_POSTINGS = 12   # below this the search broadens
 MAX_ROUNDS   = 3    # initial fetch + at most 2 broaden retries
-AGENT_STEPS  = 8    # max model/tool iterations per fetch node run
+AGENT_STEPS  = 4    # max model/tool iterations — keep low to avoid slow runs
+MAX_TOOL_CALLS_PER_STEP = 2  # cap parallel tool calls per LLM turn
 
 _GENERIC_TOKENS = {
     "engineer", "analyst", "developer", "manager", "specialist",
@@ -105,11 +106,10 @@ def fetch_node(state: dict) -> dict:
 
     if llm is None:
         # ── Offline / deterministic path ──────────────────────────────────
-        for title in plan["title_variants"]:
-            # Stop early if we already have enough
+        for title in plan["title_variants"][:3]:  # max 3 title variants
             if len(existing) + len(incoming) >= target:
                 break
-            for location in plan["locations"][:2]:
+            for location in plan["locations"][:1]:  # only primary location
                 if len(existing) + len(incoming) >= target:
                     break
                 result  = search_jobs.invoke({
@@ -130,11 +130,18 @@ def fetch_node(state: dict) -> dict:
         # ── LLM-driven tool calling path ──────────────────────────────────
         from langchain_core.messages import HumanMessage
         bound = llm.bind_tools([search_jobs])
+        # Give the model just the first 2 title variants and 1 location to
+        # keep the number of tool calls small and responses fast.
+        fast_plan = dict(plan)
+        fast_plan["title_variants"] = plan["title_variants"][:2]
+        fast_plan["locations"]      = plan["locations"][:1]
         system_text = (
-            prompts.FETCH_SYSTEM.format(target=target)
-            + "\n\nSearch plan:\n" + json.dumps(plan)
+            prompts.FETCH_SYSTEM.format(target=min(target, 50))
+            + "\n\nSearch plan:\n" + json.dumps(fast_plan)
+            + f"\n\nSTOP calling tools as soon as you have fetched {min(target,50)} postings total."
         )
         convo = [HumanMessage(content=system_text)]
+        total_fetched = 0
         for _ in range(AGENT_STEPS):
             response = bound.invoke(convo)
             convo.append(response)
@@ -142,7 +149,8 @@ def fetch_node(state: dict) -> dict:
             if not calls:
                 new_messages.append(response)
                 break
-            for call, result in _run_tool_calls(calls):
+            # Cap how many tool calls we execute per step
+            for call, result in _run_tool_calls(calls[:MAX_TOOL_CALLS_PER_STEP]):
                 convo.append(ToolMessage(
                     content=result[:4000],
                     tool_call_id=call.get("id", "")
@@ -154,9 +162,9 @@ def fetch_node(state: dict) -> dict:
                 batch = payload.get("postings", [])
                 incoming.extend(batch)
                 raw_fetched += len(batch)
-            # Stop calling tools once we have enough raw results
-            if len(existing) + len(incoming) >= target:
-                new_messages.append(response)
+                total_fetched += len(batch)
+            # Stop once we have enough — don't wait for the model to decide
+            if total_fetched >= min(target, 50):
                 break
         new_messages.extend(
             m for m in convo[1:] if isinstance(m, (AIMessage, ToolMessage))
