@@ -78,21 +78,30 @@ pytest tests -q
 ## Architecture
 
 ```
-START -> intake -> (clarify?) -> plan -> (approve?) -> fetch -> (enough?) -> analyse -> brief -> END
-                        |                     |          |
-                        '-> plan (after answers)          '-> broaden -> fetch   (capped retry loop)
+START → intake → load_prefs → (clarify?) → clarify → plan → (approve?) → fetch
+                                          ↘ plan (skip)                    ↓
+                                                             route_fetch_or_send
+                                                             ↙              ↘
+                                                         broaden     Send × N batches
+                                                             ↓              ↓
+                                                           fetch   [analyse_batch × N]  ← parallel
+                                                                          ↓
+                                                                   merge_batches → brief → save_prefs → END
 ```
 
 | Piece | Where | Notes |
 | --- | --- | --- |
-| Typed state | `talent_scout/state.py` | every field documented field-by-field |
-| Graph + routing | `talent_scout/graph.py` | conditional edges for both examined decisions |
-| HITL pause | `talent_scout/nodes/clarify.py`, `nodes/plan.py` | `interrupt()` / `Command(resume=...)` |
-| Jobs tool | `talent_scout/tools.py` | Adzuna wrapped as `@tool`, retry/backoff, fixture fallback |
-| Fetch + retries | `talent_scout/nodes/fetch.py` | model-driven tool loop, dedupe, relevance filter, broaden |
-| Analysis | `talent_scout/analysis.py`, `nodes/analyse.py` | batching, skill extraction, deterministic stats |
-| Structured brief | `talent_scout/schemas.py`, `nodes/brief.py`, `render.py` | Pydantic-first, JSON + Markdown |
-| LLM setup | `talent_scout/llm.py` | provider switch, offline fallback, malformed-output retry |
+| Typed state (17 fields) | `talent_scout/state.py` | every field documented |
+| Graph + routing | `talent_scout/graph.py` | 4 conditional edges, Send fan-out |
+| HITL pause | `nodes/clarify.py`, `nodes/plan.py` | `interrupt()` / `Command(resume=...)` |
+| Jobs tool | `talent_scout/tools.py` | Adzuna `@tool`, retry/backoff, fixture fallback |
+| Fetch + retries | `nodes/fetch.py` | LLM tool loop, dedupe, relevance filter, broaden |
+| Parallel analysis | `nodes/analyse.py` | Send fan-out → `analyse_batch` × N → `merge_batches` |
+| Deterministic stats | `talent_scout/analysis.py` | salary percentiles, skill counts, variant merging |
+| Structured brief | `schemas.py`, `nodes/brief.py`, `render.py` | Pydantic → JSON + Markdown |
+| LLM setup | `talent_scout/llm.py` | Gemini/OpenAI/Anthropic, offline fallback |
+| Long-term memory | `talent_scout/store.py`, `nodes/store_nodes.py` | LangGraph `InMemoryStore` |
+| Web UI | `app/server.py`, `app/templates/index.html` | Flask, handles pause inline |
 
 Design choices worth knowing:
 
@@ -121,15 +130,26 @@ Both were produced by `scripts/make_samples.py` against the live Adzuna API when
 configured, and against fixtures otherwise; `questions.txt` records the pause transcript and
 `run_notes.json` the full fetch/analysis trace.
 
+## Web UI
+
+Start the Flask server:
+
+```bash
+python app/server.py
+```
+
+Open **http://127.0.0.1:5000**. The form handles role, location, seniority, work mode and
+currency. When the agent needs clarification, the questions appear inline and the brief
+renders in place once the run completes. A JSON tab shows the raw structured output.
+
 ## Known limitations
 
 - Static FX rates and period inference are approximations; salary bands are directional, not
   payroll-grade.
 - Lexical relevance filtering can drop adjacent titles (a "DevOps Engineer" posting may not
-  count toward a "Software Engineer" brief) and cannot assess seniority fit.
-- Salary percentiles treat each posting equally; postings with ranges are represented by
-  their midpoint, which slightly narrows estimated spread.
+  count toward a "Software Engineer" brief).
+- Salary percentiles treat each posting equally; midpoint-of-range slightly narrows spread.
 - The broaden strategy is heuristic (wider location, then longer window), not learned.
-- Adzuna result caps mean very high-volume markets sample roughly the top 50 per query; run
-  notes say when broadening was used.
-- No web UI or deployment in this version; the CLI handles both pauses interactively.
+- Adzuna caps at 50 results per query; high-volume markets are sampled, not exhaustively counted.
+- LangGraph Store is in-memory; preferences are lost on server restart.
+- No public deployment; runs locally only.
