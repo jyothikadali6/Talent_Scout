@@ -70,7 +70,8 @@ def scout():
             "work_mode": data.get("work_mode", "").strip() or None,
             "currency":  data.get("currency", "").strip() or None,
             "details":   data.get("details", "").strip() or None,
-        }
+        },
+        "user_id": data.get("user_id", "web-user"),  # Store key
     }
 
     # Create a brand-new isolated graph + fresh MemorySaver for this session

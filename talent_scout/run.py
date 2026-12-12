@@ -100,7 +100,9 @@ def main(argv=None):
     config = {"configurable": {"thread_id": args.thread}}
 
     state = graph.invoke(
-        {"request": build_request(args), "approve_plan": args.approve_plan}, config
+        {"request": build_request(args), "approve_plan": args.approve_plan,
+         "user_id": args.thread},   # thread id doubles as user id for Store
+        config
     )
 
     while "__interrupt__" in state:
