@@ -1,7 +1,7 @@
 """Flask web server for the Talent Market Scout agent.
 
-Each session gets its own graph + MemorySaver so state never bleeds between
-requests. Sessions are stored in _sessions keyed by uuid thread_id.
+Each /scout call creates a fresh graph + MemorySaver so state never bleeds
+between sessions. Sessions are stored in _sessions keyed by uuid thread_id.
 
 Endpoints:
   GET  /        -- landing page
@@ -20,45 +20,37 @@ from flask import Flask, jsonify, render_template, request
 
 load_dotenv()
 
-from langgraph.types import Command  # noqa: E402
-from talent_scout.graph import build_graph  # noqa: E402
+from langgraph.types import Command          # noqa: E402
+from talent_scout.graph import build_graph   # noqa: E402
 
 app = Flask(__name__)
 
-# session store: thread_id -> { graph, state }
+# session store: thread_id -> { "graph": compiled_graph, "state": state_dict }
 _sessions: dict[str, dict] = {}
 _lock = threading.Lock()
 
 
-def _get_or_create_session(thread_id: str) -> dict:
-    """Return existing session or create a fresh one with its own graph."""
-    with _lock:
-        if thread_id not in _sessions:
-            _sessions[thread_id] = {
-                "graph": build_graph(),   # fresh MemorySaver per session
-                "state": {"status": "running"},
-            }
-        return _sessions[thread_id]
-
+# ── graph runners ────────────────────────────────────────────────────────────
 
 def _run_graph(thread_id: str, initial_state: dict) -> None:
-    session = _get_or_create_session(thread_id)
-    config  = {"configurable": {"thread_id": thread_id}}
-    state   = session["graph"].invoke(initial_state, config)
     with _lock:
-        session["state"] = state
-
-
-def _resume_graph(thread_id: str, answers: list[str]) -> None:
-    with _lock:
-        session = _sessions.get(thread_id)
-    if not session:
-        return
+        graph = _sessions[thread_id]["graph"]
     config = {"configurable": {"thread_id": thread_id}}
-    state  = session["graph"].invoke(Command(resume=answers), config)
+    state  = graph.invoke(initial_state, config)
     with _lock:
-        session["state"] = state
+        _sessions[thread_id]["state"] = state
 
+
+def _resume_graph(thread_id: str, answers: list) -> None:
+    with _lock:
+        graph = _sessions[thread_id]["graph"]
+    config = {"configurable": {"thread_id": thread_id}}
+    state  = graph.invoke(Command(resume=answers), config)
+    with _lock:
+        _sessions[thread_id]["state"] = state
+
+
+# ── routes ───────────────────────────────────────────────────────────────────
 
 @app.route("/")
 def index():
@@ -81,18 +73,20 @@ def scout():
         }
     }
 
-    # Create session slot before the thread starts
+    # Create a brand-new isolated graph + fresh MemorySaver for this session
     with _lock:
         _sessions[thread_id] = {
-            "graph": build_graph(),
+            "graph": build_graph(),          # fresh MemorySaver inside
             "state": {"status": "running"},
         }
 
-    t = threading.Thread(target=_run_graph, args=(thread_id, initial_state), daemon=True)
+    t = threading.Thread(
+        target=_run_graph, args=(thread_id, initial_state), daemon=True
+    )
     t.start()
     t.join()   # block until first interrupt or completion
 
-    return jsonify({"thread_id": thread_id, **_get_status(thread_id)})
+    return jsonify({"thread_id": thread_id, **_build_response(thread_id)})
 
 
 @app.route("/resume", methods=["POST"])
@@ -101,17 +95,21 @@ def resume():
     thread_id = data.get("thread_id")
     answers   = data.get("answers", [])
 
-    if not thread_id or thread_id not in _sessions:
-        return jsonify({"error": "session not found"}), 400
+    if not thread_id:
+        return jsonify({"error": "missing thread_id"}), 400
 
     with _lock:
+        if thread_id not in _sessions:
+            return jsonify({"error": "session not found"}), 400
         _sessions[thread_id]["state"] = {"status": "running"}
 
-    t = threading.Thread(target=_resume_graph, args=(thread_id, answers), daemon=True)
+    t = threading.Thread(
+        target=_resume_graph, args=(thread_id, answers), daemon=True
+    )
     t.start()
     t.join()
 
-    return jsonify({"thread_id": thread_id, **_get_status(thread_id)})
+    return jsonify({"thread_id": thread_id, **_build_response(thread_id)})
 
 
 @app.route("/result")
@@ -119,10 +117,12 @@ def result():
     thread_id = request.args.get("thread_id")
     if not thread_id:
         return jsonify({"error": "missing thread_id"}), 400
-    return jsonify(_get_status(thread_id))
+    return jsonify(_build_response(thread_id))
 
 
-def _get_status(thread_id: str) -> dict:
+# ── response builder ─────────────────────────────────────────────────────────
+
+def _build_response(thread_id: str) -> dict:
     with _lock:
         session = _sessions.get(thread_id)
 
@@ -131,24 +131,34 @@ def _get_status(thread_id: str) -> dict:
 
     state = session.get("state", {})
 
+    # Still running
     if state.get("status") == "running":
         return {"status": "running"}
 
-    # Interrupted — waiting for clarification
+    # Paused for clarification
     if "__interrupt__" in state:
         payload = state["__interrupt__"][0].value
         return {
             "status":    "paused",
-            "kind":      payload.get("kind"),
+            "kind":      payload.get("kind", "clarify"),
             "message":   payload.get("message", ""),
             "questions": payload.get("questions", []),
             "fields":    payload.get("fields", []),
         }
 
-    # Completed
-    brief     = state.get("brief", {})
-    run_notes = brief.get("run_notes", {})
-    brief_md  = state.get("brief_md", "")
+    # Completed — read counters DIRECTLY from state, never from the brief text
+    postings      = state.get("postings") or []
+    fetch_rounds  = state.get("fetch_rounds") or 1
+    dedupe_removed = state.get("dedupe_removed") or 0
+    raw_fetched   = state.get("raw_fetched") or 0
+
+    # postings_analysed = how many postings the analyse node actually saw
+    # (may differ from len(postings) if the relevance filter narrowed it further)
+    brief         = state.get("brief") or {}
+    run_notes     = brief.get("run_notes") or {}
+    analysed      = run_notes.get("postings_analysed") or len(postings)
+
+    brief_md   = state.get("brief_md") or ""
     brief_html = markdown2.markdown(
         brief_md, extras=["tables", "fenced-code-blocks"]
     )
@@ -157,13 +167,17 @@ def _get_status(thread_id: str) -> dict:
         "status":            "done",
         "brief_html":        brief_html,
         "brief_json":        json.dumps(brief, indent=2),
-        "postings_analysed": run_notes.get("postings_analysed", 0),
-        "fetch_rounds":      state.get("fetch_rounds", 1),
-        "dedupe_removed":    state.get("dedupe_removed", 0),
+        # These three drive the stat boxes — read from real state counters
+        "postings_analysed": analysed,
+        "fetch_rounds":      fetch_rounds,
+        "dedupe_removed":    dedupe_removed,
+        "raw_fetched":       raw_fetched,
         "hiring_outlook":    brief.get("hiring_outlook", ""),
         "outlook_reason":    brief.get("outlook_reason", ""),
     }
 
+
+# ── entry point ──────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
     app.run(debug=False, port=5000, threaded=True)
