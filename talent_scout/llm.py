@@ -4,10 +4,14 @@ If no provider key is present (or OFFLINE=1), get_llm() returns None and every
 node falls back to a deterministic path. The same fallback doubles as the
 "malformed output" safety net: structured_llm() retries, then returns None so
 callers can degrade instead of crashing.
+
+Supported providers (set LLM_PROVIDER in .env):
+  gemini    -- Google Gemini via langchain-google-genai (free tier available)
+  openai    -- OpenAI via langchain-openai
+  anthropic -- Anthropic via langchain-anthropic
 """
 
 import os
-from typing import Optional
 
 from dotenv import load_dotenv
 from pydantic import BaseModel
@@ -21,6 +25,8 @@ def offline_mode() -> bool:
     provider = os.getenv("LLM_PROVIDER", "anthropic").lower()
     if provider == "openai":
         return not os.getenv("OPENAI_API_KEY")
+    if provider == "gemini":
+        return not os.getenv("GEMINI_API_KEY")
     return not os.getenv("ANTHROPIC_API_KEY")
 
 
@@ -29,12 +35,20 @@ def get_llm(temperature: float = 0.0):
         return None
     provider = os.getenv("LLM_PROVIDER", "anthropic").lower()
     model = os.getenv("LLM_MODEL")
+
+    if provider == "gemini":
+        from langchain_google_genai import ChatGoogleGenerativeAI
+        return ChatGoogleGenerativeAI(
+            model=model or "gemini-3.5-flash-lite",
+            temperature=temperature,
+            google_api_key=os.getenv("GEMINI_API_KEY"),
+        )
+
     if provider == "openai":
         from langchain_openai import ChatOpenAI
-
         return ChatOpenAI(model=model or "gpt-4o-mini", temperature=temperature)
-    from langchain_anthropic import ChatAnthropic
 
+    from langchain_anthropic import ChatAnthropic
     return ChatAnthropic(model=model or "claude-3-5-sonnet-latest", temperature=temperature)
 
 

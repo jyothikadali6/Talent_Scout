@@ -1,61 +1,49 @@
 {
-  "role": "Data Analyst",
-  "location": "Bangalore",
-  "summary": "The market for Data Analyst in Bangalore shows 50 relevant postings in the window, with pay disclosed in 12% of them. Median annualised pay sits at INR 1,100,000, with the middle 50% between 1,100,000 and 1,600,000.",
+  "summary": "The talent market for Data Analysts in Bangalore reflects moderate activity with 48 postings analyzed over the past 30 days. Salary transparency is notably low at just 6.2%, and key skills like SQL and Agile dominate the requirements.",
   "insights": [
     {
-      "text": "50 relevant postings for this role in the analysed window; 21 posted in the last 7 days.",
-      "confidence": "High",
-      "postings_behind": 50
-    },
-    {
-      "text": "Top hiring employers: Eurofins GSC IT DC (3), Smiths Detection (2), Euromonitor (2).",
-      "confidence": "High",
-      "postings_behind": 50
-    },
-    {
-      "text": "Pay is disclosed in 6/50 postings (12%); annualised middle 50% spans INR 1,100,000 to 1,600,000.",
-      "confidence": "Medium",
-      "postings_behind": 6
-    },
-    {
-      "text": "SQL appears in 4 postings (8%).",
+      "text": "Out of 48 total postings, 3 disclosed salary details, revealing a median salary of INR 1,450,000 per year.",
       "confidence": "Low",
-      "postings_behind": 4
+      "postings_behind": 3
     },
     {
-      "text": "Power BI appears in 2 postings (4%).",
+      "text": "SQL is the most sought-after technical skill, appearing in 3 postings.",
       "confidence": "Low",
-      "postings_behind": 2
+      "postings_behind": 3
     },
     {
-      "text": "Statistics appears in 2 postings (4%).",
+      "text": "Agile methodology is also heavily emphasized, appearing in 3 postings.",
+      "confidence": "Low",
+      "postings_behind": 3
+    },
+    {
+      "text": "Power BI and Business Intelligence are key visualization requirements, appearing in 2 postings each.",
       "confidence": "Low",
       "postings_behind": 2
     }
   ],
   "recommendations": {
     "job_title": "Data Analyst",
-    "salary_band": "INR 1,100,000 - 1,600,000 per year (median 1,100,000)",
+    "salary_band": "INR 700,000 - 1,600,000 per year",
     "top_skills": [
       "SQL",
+      "Agile",
       "Power BI",
-      "Statistics",
-      "Python"
+      "Business Intelligence",
+      "Data Engineering"
     ],
-    "rationale": "Derived directly from posting frequencies and pay percentiles."
+    "rationale": "Based on the p25 to p75 salary spread from disclosed postings and the top mentioned technical and methodology competencies in Bangalore."
   },
   "hiring_outlook": "Competitive",
-  "outlook_reason": "Employers disclose pay in only 12% of postings, common in markets where many employers chase the same profile.",
+  "outlook_reason": "With 48 active postings in 30 days and strong participation from major employers like HSBC and IBM, competition for skilled data talent in Bangalore is robust.",
   "run_notes": {
     "questions_asked": [],
     "answers_given": [],
-    "postings_analysed": 50,
+    "postings_analysed": 48,
     "assumptions": [
-      "Salaries normalised to annual figures using 2080 hours/year and 12 months/year.",
-      "Currencies converted with static rates into INR.",
-      "3 duplicate or off-target postings removed.",
-      "0 fetched postings excluded as off-topic for the final role focus."
+      "Salary data is representative despite the low disclosure rate of 6.2%."
     ]
-  }
+  },
+  "role": "Data Analyst",
+  "location": "Bangalore"
 }

@@ -3,7 +3,7 @@
 import json
 import re
 
-from langchain_core.messages import AIMessage, SystemMessage, ToolMessage
+from langchain_core.messages import AIMessage, ToolMessage
 
 from .. import prompts
 from ..llm import get_llm
@@ -80,7 +80,7 @@ def fetch_node(state: dict) -> dict:
     rounds = state.get("fetch_rounds", 0) + 1
 
     llm = get_llm()
-    new_messages: list = [SystemMessage(content="fetch round")]
+    new_messages: list = []
     incoming: list[dict] = []
     raw_fetched = state.get("raw_fetched", 0)
 
@@ -106,10 +106,15 @@ def fetch_node(state: dict) -> dict:
                 )
     else:
         bound = llm.bind_tools([search_jobs])
-        convo = [
-            SystemMessage(content=prompts.FETCH_SYSTEM.format(target=plan["target_postings"])),
-        ]
-        convo.append(SystemMessage(content=f"Plan: {json.dumps(plan)}"))
+        # Gemini requires the first message to be a HumanMessage, not a
+        # SystemMessage. Merge the system prompt into a single human turn.
+        from langchain_core.messages import HumanMessage
+        system_text = (
+            prompts.FETCH_SYSTEM.format(target=plan["target_postings"])
+            + "\n\nSearch plan:\n"
+            + json.dumps(plan)
+        )
+        convo = [HumanMessage(content=system_text)]
         for _ in range(AGENT_STEPS):
             response = bound.invoke(convo)
             convo.append(response)
@@ -128,7 +133,7 @@ def fetch_node(state: dict) -> dict:
                 postings = payload.get("postings", [])
                 incoming.extend(postings)
                 raw_fetched += len(postings)
-        new_messages.extend(m for m in convo[2:] if isinstance(m, (AIMessage, ToolMessage)))
+        new_messages.extend(m for m in convo[1:] if isinstance(m, (AIMessage, ToolMessage)))
 
     postings, removed, total = _accumulate(
         state.get("postings", []), incoming, plan

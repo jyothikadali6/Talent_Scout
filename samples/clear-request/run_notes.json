@@ -1,69 +1,89 @@
 {
   "questions": [],
   "clarification": [],
-  "postings_used": 50,
-  "raw_fetched": 53,
-  "dedupe_removed": 3,
+  "postings_used": 48,
+  "raw_fetched": 50,
+  "dedupe_removed": 2,
   "fetch_rounds": 1,
   "analysis": {
-    "postings_total": 50,
-    "fresh_7d": 21,
-    "fresh_30d": 50,
+    "postings_total": 48,
+    "fresh_7d": 19,
+    "fresh_30d": 48,
     "top_employers": [
-      {
-        "employer": "Eurofins GSC IT DC",
-        "count": 3
-      },
       {
         "employer": "Smiths Detection",
         "count": 2
       },
       {
-        "employer": "Euromonitor",
+        "employer": "Eurofins GSC IT DC",
         "count": 2
       },
       {
-        "employer": "HyrHub",
+        "employer": "India\u2019s first online school",
         "count": 2
       },
       {
-        "employer": "Labcorp",
+        "employer": "HSBC",
+        "count": 2
+      },
+      {
+        "employer": "Epsilon",
         "count": 2
       }
     ],
     "salary": {
-      "disclosed": 6,
-      "share_disclosed": 0.12,
-      "median": 1100000.0,
-      "p25": 1100000.0,
+      "disclosed": 3,
+      "share_disclosed": 0.062,
+      "median": 1450000.0,
+      "p25": 700000.0000000001,
       "p75": 1600000.0,
       "currency": "INR"
     },
     "top_skills": [
       {
         "skill": "SQL",
-        "count": 4,
-        "share": 0.08
+        "count": 3,
+        "share": 0.062
+      },
+      {
+        "skill": "Agile",
+        "count": 3,
+        "share": 0.062
       },
       {
         "skill": "Power BI",
         "count": 2,
-        "share": 0.04
+        "share": 0.042
       },
       {
-        "skill": "Statistics",
+        "skill": "Power Query",
         "count": 2,
-        "share": 0.04
+        "share": 0.042
       },
       {
-        "skill": "Python",
+        "skill": "Data Engineering",
         "count": 2,
-        "share": 0.04
+        "share": 0.042
+      },
+      {
+        "skill": "Business Intelligence",
+        "count": 2,
+        "share": 0.042
+      },
+      {
+        "skill": "Servicenow",
+        "count": 2,
+        "share": 0.042
+      },
+      {
+        "skill": "Salesforce",
+        "count": 2,
+        "share": 0.042
       }
     ],
     "batches": 1,
     "batch_modes": [
-      "lexicon fallback"
+      "llm"
     ]
   }
 }

@@ -1,5 +1,5 @@
-AGENT> Which kind of 'Engineer' is this — for example software, civil, mechanical, or another specialism?
-AGENT> Which part of 'Texas' should I scout — a specific city or metro, or the whole state/country?
+AGENT> What specific type of engineer are you looking for (e.g., Software, Civil, Mechanical)?
+AGENT> Could you specify a city or region within Texas?
 USER> Software Engineer
 USER> Austin, TX
 AGENT> Approve this search plan?
@@ -7,14 +7,19 @@ PLAN> {
   "role_focus": "Software Engineer",
   "title_variants": [
     "Software Engineer",
-    "Software Engineer Specialist"
+    "Software Developer",
+    "Full Stack Developer",
+    "Back End Developer",
+    "Front End Developer"
   ],
   "locations": [
-    "Austin, TX"
+    "Austin, TX",
+    "Austin",
+    "Texas"
   ],
   "country": "us",
   "days_back": 30,
   "target_postings": 50,
-  "notes": "deterministic fallback plan"
+  "notes": "General software engineering roles in Austin, TX without specific seniority constraints."
 }
 USER> approved
