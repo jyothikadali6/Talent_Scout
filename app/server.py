@@ -11,8 +11,10 @@ Endpoints:
 """
 
 import json
+import os
 import threading
 import uuid
+from pathlib import Path
 
 import markdown2
 from dotenv import load_dotenv
@@ -20,10 +22,12 @@ from flask import Flask, jsonify, render_template, request
 
 load_dotenv()
 
-from langgraph.types import Command          # noqa: E402
-from talent_scout.graph import build_graph   # noqa: E402
+from langgraph.types import Command
+from talent_scout.graph import build_graph
 
-app = Flask(__name__)
+# Resolve template folder relative to this file so it works from any cwd
+_HERE = Path(__file__).parent
+app = Flask(__name__, template_folder=str(_HERE / "templates"))
 
 # session store: thread_id -> { "graph": compiled_graph, "state": state_dict }
 _sessions: dict[str, dict] = {}
