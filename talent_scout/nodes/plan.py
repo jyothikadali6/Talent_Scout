@@ -10,10 +10,35 @@ from ..llm import structured_llm
 from ..schemas import SearchPlan
 
 _COUNTRY_HINTS = {
-    "india": "in", "bangalore": "in", "bengaluru": "in", "mumbai": "in", "delhi": "in",
-    "usa": "us", "united states": "us", "texas": "us", "austin": "us", "ny": "us",
+    # India
+    "india": "in", "bangalore": "in", "bengaluru": "in", "mumbai": "in",
+    "delhi": "in", "hyderabad": "in", "pune": "in", "chennai": "in",
+    "kolkata": "in", "noida": "in", "gurugram": "in", "gurgaon": "in",
+    "ahmedabad": "in", "jaipur": "in", "kochi": "in",
+    # USA
+    "usa": "us", "united states": "us", "texas": "us", "austin": "us",
+    "new york": "us", "san francisco": "us", "seattle": "us", "chicago": "us",
+    "boston": "us", "los angeles": "us", "denver": "us", "atlanta": "us",
+    "houston": "us", "dallas": "us", "miami": "us",
+    # UK
     "uk": "gb", "united kingdom": "gb", "london": "gb", "england": "gb",
-    "germany": "de", "berlin": "de", "canada": "ca", "australia": "au",
+    "manchester": "gb", "birmingham": "gb", "edinburgh": "gb",
+    # Europe
+    "germany": "de", "berlin": "de", "munich": "de", "hamburg": "de",
+    "france": "fr", "paris": "fr",
+    "netherlands": "nl", "amsterdam": "nl",
+    "spain": "es", "madrid": "es", "barcelona": "es",
+    # Others
+    "canada": "ca", "toronto": "ca", "vancouver": "ca",
+    "australia": "au", "sydney": "au", "melbourne": "au",
+    "singapore": "sg", "dubai": "ae", "uae": "ae",
+}
+
+# Maps Adzuna country code -> sensible default currency for auto-detect
+_COUNTRY_CURRENCY = {
+    "in": "INR", "us": "USD", "gb": "GBP", "de": "EUR", "fr": "EUR",
+    "nl": "EUR", "es": "EUR", "ca": "CAD", "au": "AUD", "sg": "SGD",
+    "ae": "AED",
 }
 
 
@@ -23,8 +48,15 @@ def _country_for(location: str) -> str:
         if hint in lowered:
             return code
     import os
-
     return os.getenv("DEFAULT_COUNTRY", "us")
+
+
+def _currency_for(location: str, requested: str | None) -> str:
+    """Return the right currency: use requested if set, else infer from location."""
+    if requested and requested.strip():
+        return requested.strip().upper()
+    country = _country_for(location)
+    return _COUNTRY_CURRENCY.get(country, "USD")
 
 
 def _fallback_plan(request: dict) -> dict:
@@ -48,7 +80,12 @@ def _fallback_plan(request: dict) -> dict:
 
 def plan_node(state: dict) -> dict:
     """Draft (or redraft after feedback) the search plan."""
-    request = state["request"]
+    request = dict(state["request"])
+
+    # Auto-detect currency from location when user left it blank
+    if not request.get("currency"):
+        request["currency"] = _currency_for(request.get("location", ""), None)
+
     runner = structured_llm(SearchPlan)
     plan = None
     if runner is not None:
@@ -81,9 +118,9 @@ def plan_node(state: dict) -> dict:
             plan = None
     if plan is None:
         plan = _fallback_plan(request)
-    # Titles and locations already fetched should not be repeated after feedback.
     return {
         "plan": plan,
+        "request": request,   # updated with inferred currency
         "plan_approved": False,
         "messages": [HumanMessage(content=f"Search plan: {json.dumps(plan)}")],
     }
