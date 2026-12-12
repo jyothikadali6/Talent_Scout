@@ -51,7 +51,38 @@ def _country_for(location: str) -> str:
     return os.getenv("DEFAULT_COUNTRY", "us")
 
 
-def _currency_for(location: str, requested: str | None) -> str:
+_SENIORITY_PREFIXES = {
+    "junior":  ["Junior", "Entry Level", "Associate"],
+    "mid":     [""],           # bare title covers mid
+    "senior":  ["Senior", "Sr."],
+    "lead":    ["Lead", "Staff", "Principal"],
+}
+
+
+def _title_variants(role: str, seniority: str | None) -> list[str]:
+    """Build title variants incorporating seniority level."""
+    base = role.strip()
+    # Remove any existing seniority words the user may have typed
+    clean = base
+    for word in ("junior", "senior", "lead", "sr", "staff", "principal", "associate", "entry"):
+        import re
+        clean = re.sub(rf"(?i)\b{word}\b\.?\s*", "", clean).strip()
+
+    seniority_key = (seniority or "").lower().strip()
+    prefixes = _SENIORITY_PREFIXES.get(seniority_key, [""])
+
+    seen, variants = set(), []
+    for prefix in prefixes:
+        title = f"{prefix} {clean}".strip() if prefix else clean
+        if title.lower() not in seen:
+            seen.add(title.lower())
+            variants.append(title)
+
+    # Always add bare role as a fallback variant
+    if base.lower() not in seen:
+        variants.append(base)
+
+    return variants[:5]
     """Return the right currency: use requested if set, else infer from location."""
     if requested and requested.strip():
         return requested.strip().upper()
@@ -60,21 +91,18 @@ def _currency_for(location: str, requested: str | None) -> str:
 
 
 def _fallback_plan(request: dict) -> dict:
-    role = request["role"] or "Analyst"
-    words = [w for w in role.split() if len(w) > 3 and w.lower() not in ("senior", "junior", "lead")]
-    core = " ".join(words[-2:]) or role
-    seen_titles = []
-    for candidate in [role, f"{core.title()} Specialist"]:
-        if candidate not in seen_titles:
-            seen_titles.append(candidate)
+    role      = request.get("role") or "Analyst"
+    seniority = request.get("seniority")
+    variants  = _title_variants(role, seniority)
     return {
-        "role_focus": role,
-        "title_variants": seen_titles,
-        "locations": [request["location"] or "remote"],
-        "country": _country_for(request["location"] or ""),
-        "days_back": 30,
+        "role_focus":     role,
+        "title_variants": variants,
+        "locations":      [request.get("location") or "remote"],
+        "country":        _country_for(request.get("location") or ""),
+        "days_back":      30,
         "target_postings": 50,
-        "notes": "deterministic fallback plan",
+        "seniority":      seniority or "any",
+        "notes":          "deterministic fallback plan",
     }
 
 

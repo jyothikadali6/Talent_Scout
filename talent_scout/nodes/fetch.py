@@ -9,29 +9,28 @@ from .. import prompts
 from ..llm import get_llm
 from ..tools import search_jobs
 
-MIN_POSTINGS = 12  # below this the search broadens; threshold documented in README
-MAX_ROUNDS = 3  # initial fetch + at most 2 broaden retries
-AGENT_STEPS = 8  # max model/tool iterations per fetch node run
+MIN_POSTINGS = 12   # below this the search broadens
+MAX_ROUNDS   = 3    # initial fetch + at most 2 broaden retries
+AGENT_STEPS  = 8    # max model/tool iterations per fetch node run
 
+_GENERIC_TOKENS = {
+    "engineer", "analyst", "developer", "manager", "specialist",
+    "scientist", "consultant", "designer", "technician", "engineers",
+    "senior", "junior", "lead", "staff", "principal", "associate",
+}
 
-_GENERIC_TOKENS = {"engineer", "analyst", "developer", "manager", "specialist", "scientist", "consultant", "designer", "technician", "engineers"}
+_SENIORITY_TOKENS = {"senior", "junior", "lead", "staff", "principal", "associate", "sr", "entry"}
 
 
 def _relevant(posting: dict, plan: dict) -> bool:
-    """Lexical relevance filter so off-target hits don't skew the brief.
-
-    Generic head nouns ("engineer") alone never qualify once the plan carries a
-    specific specialism: at least one meaningful token (e.g. "software") must
-    appear in the posting title. When the plan itself is generic, title overlap
-    on the generic tokens is accepted.
-    """
+    """Relevance filter: at least one meaningful role token must match the posting title."""
     title_words = set(re.findall(r"[a-z]+", (posting.get("title") or "").lower()))
     variant_words = {
         w.lower()
         for v in plan.get("title_variants", [])
         for w in re.findall(r"[a-z]+", v.lower())
     }
-    meaningful = variant_words - _GENERIC_TOKENS - {"and", "the", "of"}
+    meaningful = variant_words - _GENERIC_TOKENS - {"and", "the", "of", "level"}
     if not variant_words:
         return True
     if meaningful:
@@ -39,18 +38,42 @@ def _relevant(posting: dict, plan: dict) -> bool:
     return bool(title_words & variant_words)
 
 
+def _seniority_match(posting: dict, plan: dict) -> bool:
+    """Optional seniority filter — only applied when plan specifies a level."""
+    seniority = (plan.get("seniority") or "any").lower().strip()
+    if seniority in ("any", "", "any level"):
+        return True  # no filter
+
+    title = (posting.get("title") or "").lower()
+    desc  = (posting.get("description") or "").lower()
+
+    seniority_map = {
+        "junior": {"junior", "entry", "associate", "graduate", "fresher"},
+        "mid":    set(),   # mid-level has no specific keywords — accept all
+        "senior": {"senior", "sr.", "sr ", "lead", "principal", "staff", "experienced"},
+        "lead":   {"lead", "principal", "staff", "head", "director", "manager"},
+    }
+
+    keywords = seniority_map.get(seniority, set())
+    if not keywords:
+        return True  # mid-level: accept everything
+
+    text = title + " " + desc
+    return any(kw in text for kw in keywords)
+
+
 def _dedupe_key(posting: dict) -> tuple:
-    title = re.sub(r"[^a-z0-9 ]", "", (posting.get("title") or "").lower()).strip()
-    company = re.sub(r"[^a-z0-9 ]", "", (posting.get("company") or "").lower()).strip()
+    title    = re.sub(r"[^a-z0-9 ]", "", (posting.get("title")    or "").lower()).strip()
+    company  = re.sub(r"[^a-z0-9 ]", "", (posting.get("company")  or "").lower()).strip()
     location = re.sub(r"[^a-z0-9 ]", "", (posting.get("location") or "").lower()).strip()
-    # Posting ids differ across Adzuna facets, so title+company+location is the
-    # stable identity for duplicate detection.
     return (title, company, location)
 
 
-def _accumulate(existing: list[dict], incoming: list[dict], plan: dict) -> tuple[list[dict], int, int]:
+def _accumulate(
+    existing: list[dict], incoming: list[dict], plan: dict
+) -> tuple[list[dict], int]:
     seen = {_dedupe_key(p) for p in existing}
-    kept, dropped, irrelevant = [], 0, 0
+    kept, dropped = [], 0
     for posting in incoming:
         key = _dedupe_key(posting)
         if key in seen or not posting.get("title"):
@@ -58,61 +81,58 @@ def _accumulate(existing: list[dict], incoming: list[dict], plan: dict) -> tuple
             continue
         seen.add(key)
         if not _relevant(posting, plan):
-            irrelevant += 1
+            dropped += 1
             continue
         kept.append(posting)
-    merged = existing + kept
-    return merged, dropped + irrelevant, len(merged)
+    return existing + kept, dropped
 
 
-def _run_tool_calls(calls: list[dict], plan: dict) -> list[tuple[dict, str]]:
-    executed = []
-    for call in calls:
-        args = call.get("args", {})
-        result = search_jobs.invoke(args)
-        executed.append((call, result))
-    return executed
+def _run_tool_calls(calls: list[dict]) -> list[tuple[dict, str]]:
+    return [(call, search_jobs.invoke(call.get("args", {}))) for call in calls]
 
 
 def fetch_node(state: dict) -> dict:
     """Model-driven tool loop against the jobs API, then dedupe and filter."""
-    plan = state["plan"]
-    rounds = state.get("fetch_rounds", 0) + 1
+    plan       = state["plan"]
+    rounds     = state.get("fetch_rounds", 0) + 1
+    target     = plan.get("target_postings", 50)
+    existing   = state.get("postings") or []
+    raw_fetched = state.get("raw_fetched", 0)
 
     llm = get_llm()
     new_messages: list = []
     incoming: list[dict] = []
-    raw_fetched = state.get("raw_fetched", 0)
 
     if llm is None:
-        # Offline/deterministic path: emulate the tool plan directly.
+        # ── Offline / deterministic path ──────────────────────────────────
         for title in plan["title_variants"]:
+            # Stop early if we already have enough
+            if len(existing) + len(incoming) >= target:
+                break
             for location in plan["locations"][:2]:
-                result = search_jobs.invoke(
-                    {
-                        "what": title,
-                        "where": location,
-                        "country": plan["country"],
-                        "days_back": plan["days_back"],
-                        "max_results": min(plan["target_postings"], 50),
-                    }
-                )
-                payload = json.loads(result)
-                postings = payload.get("postings", [])
-                incoming.extend(postings)
-                raw_fetched += len(postings)
-                new_messages.append(
-                    AIMessage(content=f"search_jobs(what={title!r}, where={location!r}) -> {len(postings)} postings")
-                )
+                if len(existing) + len(incoming) >= target:
+                    break
+                result  = search_jobs.invoke({
+                    "what":        title,
+                    "where":       location,
+                    "country":     plan["country"],
+                    "days_back":   plan["days_back"],
+                    "max_results": min(target, 50),
+                })
+                payload  = json.loads(result)
+                batch    = payload.get("postings", [])
+                incoming.extend(batch)
+                raw_fetched += len(batch)
+                new_messages.append(AIMessage(
+                    content=f"search_jobs({title!r}, {location!r}) -> {len(batch)} postings"
+                ))
     else:
-        bound = llm.bind_tools([search_jobs])
-        # Gemini requires the first message to be a HumanMessage, not a
-        # SystemMessage. Merge the system prompt into a single human turn.
+        # ── LLM-driven tool calling path ──────────────────────────────────
         from langchain_core.messages import HumanMessage
+        bound = llm.bind_tools([search_jobs])
         system_text = (
-            prompts.FETCH_SYSTEM.format(target=plan["target_postings"])
-            + "\n\nSearch plan:\n"
-            + json.dumps(plan)
+            prompts.FETCH_SYSTEM.format(target=target)
+            + "\n\nSearch plan:\n" + json.dumps(plan)
         )
         convo = [HumanMessage(content=system_text)]
         for _ in range(AGENT_STEPS):
@@ -122,42 +142,54 @@ def fetch_node(state: dict) -> dict:
             if not calls:
                 new_messages.append(response)
                 break
-            for call, result in _run_tool_calls(calls, plan):
-                convo.append(
-                    ToolMessage(content=result[:4000], tool_call_id=call.get("id", ""))
-                )
+            for call, result in _run_tool_calls(calls):
+                convo.append(ToolMessage(
+                    content=result[:4000],
+                    tool_call_id=call.get("id", "")
+                ))
                 payload = json.loads(result)
                 if "error" in payload:
                     new_messages.append(AIMessage(content=f"tool error: {payload['error']}"))
                     continue
-                postings = payload.get("postings", [])
-                incoming.extend(postings)
-                raw_fetched += len(postings)
-        new_messages.extend(m for m in convo[1:] if isinstance(m, (AIMessage, ToolMessage)))
+                batch = payload.get("postings", [])
+                incoming.extend(batch)
+                raw_fetched += len(batch)
+            # Stop calling tools once we have enough raw results
+            if len(existing) + len(incoming) >= target:
+                new_messages.append(response)
+                break
+        new_messages.extend(
+            m for m in convo[1:] if isinstance(m, (AIMessage, ToolMessage))
+        )
 
-    postings, removed, total = _accumulate(
-        state.get("postings", []), incoming, plan
-    )
+    postings, removed = _accumulate(existing, incoming, plan)
+
     return {
-        "postings": postings,
-        "raw_fetched": raw_fetched,
+        "postings":      postings,
+        "raw_fetched":   raw_fetched,
         "dedupe_removed": state.get("dedupe_removed", 0) + removed,
-        "fetch_rounds": rounds,
-        "messages": new_messages[1:],
+        "fetch_rounds":  rounds,
+        "messages":      new_messages,
     }
 
 
 def broaden_node(state: dict) -> dict:
-    """Widen the plan deterministically: broader location first, then window."""
-    plan = dict(state["plan"])
-    rounds = state.get("fetch_rounds", 1)
+    """Widen the plan: broader location first, then longer lookback window."""
+    plan    = dict(state["plan"])
+    rounds  = state.get("fetch_rounds", 1)
     country = plan.get("country", "us")
+
     if rounds == 1:
-        broad = {"in": "India", "us": "Texas", "gb": "UK", "de": "Germany"}.get(country, "")
-        plan["locations"] = [broad] if broad else plan["locations"]
-        plan["title_variants"] = plan["title_variants"] + [plan["role_focus"]]
+        broad_map = {"in": "India", "us": "United States", "gb": "UK", "de": "Germany"}
+        broad = broad_map.get(country, "")
+        if broad:
+            plan["locations"] = [broad] + plan["locations"]
+        plan["title_variants"] = list(dict.fromkeys(
+            plan["title_variants"] + [plan["role_focus"]]
+        ))
     else:
-        plan["days_back"] = min(90, max(60, plan["days_back"] * 2))
+        plan["days_back"]       = min(90, plan["days_back"] * 2)
         plan["target_postings"] = min(200, plan["target_postings"] * 2)
-    plan["notes"] = f"broadened (round {rounds}): {plan['notes']}"
+
+    plan["notes"] = f"broadened (round {rounds}): {plan.get('notes','')}"
     return {"plan": plan}
