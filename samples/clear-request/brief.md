@@ -3,28 +3,28 @@
 **Role:** Data Analyst · **Location:** Bangalore
 
 ## Summary
-The market for Data Analyst in Bangalore shows 19 relevant postings in the window, with pay disclosed in 90% of them. Median annualised pay sits at INR 1,150,000, with the middle 50% between 1,000,000 and 1,250,000.
+The market for Data Analyst in Bangalore shows 50 relevant postings in the window, with pay disclosed in 12% of them. Median annualised pay sits at INR 1,100,000, with the middle 50% between 1,100,000 and 1,600,000.
 
 ## Insights
-- [High] 19 relevant postings for this role in the analysed window; 9 posted in the last 7 days. _(behind 19 postings)_
-- [High] Top hiring employers: Flipkart (1), Swiggy (1), Zoho (1). _(behind 19 postings)_
-- [High] Pay is disclosed in 17/19 postings (90%); annualised middle 50% spans INR 1,000,000 to 1,250,000. _(behind 17 postings)_
-- [High] SQL appears in 19 postings (100%). _(behind 19 postings)_
-- [Medium] Python appears in 13 postings (68%). _(behind 13 postings)_
-- [Medium] Excel appears in 8 postings (42%). _(behind 8 postings)_
+- [High] 50 relevant postings for this role in the analysed window; 21 posted in the last 7 days. _(behind 50 postings)_
+- [High] Top hiring employers: Eurofins GSC IT DC (3), Smiths Detection (2), Euromonitor (2). _(behind 50 postings)_
+- [Medium] Pay is disclosed in 6/50 postings (12%); annualised middle 50% spans INR 1,100,000 to 1,600,000. _(behind 6 postings)_
+- [Low] SQL appears in 4 postings (8%). _(behind 4 postings)_
+- [Low] Power BI appears in 2 postings (4%). _(behind 2 postings)_
+- [Low] Statistics appears in 2 postings (4%). _(behind 2 postings)_
 
 ## Recommendations
 - **Suggested job title:** Data Analyst
-- **Salary band:** INR 1,000,000 - 1,250,000 per year (median 1,150,000)
-- **Lead the JD with:** SQL, Python, Excel, Statistics
+- **Salary band:** INR 1,100,000 - 1,600,000 per year (median 1,100,000)
+- **Lead the JD with:** SQL, Power BI, Statistics, Python
 - _Rationale:_ Derived directly from posting frequencies and pay percentiles.
 
 ## Hiring outlook
-**Competitive** — 19 active postings with a disclosed-pay median of INR 1,150,000; a contested market.
+**Competitive** — Employers disclose pay in only 12% of postings, common in markets where many employers chase the same profile.
 
 ## Run notes
-- Postings analysed: 19
+- Postings analysed: 50
 - Assumption: Salaries normalised to annual figures using 2080 hours/year and 12 months/year.
 - Assumption: Currencies converted with static rates into INR.
-- Assumption: 25 duplicate or off-target postings removed.
+- Assumption: 3 duplicate or off-target postings removed.
 - Assumption: 0 fetched postings excluded as off-topic for the final role focus.

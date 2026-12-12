@@ -109,14 +109,17 @@ Design choices worth knowing:
 
 ## Samples
 
-- `samples/clear-request/` — "Data Analyst, Bangalore": no pause, one fetch round, brief in
-  INR with pay percentiles and skill frequencies.
+- `samples/clear-request/` — "Data Analyst, Bangalore": no pause, one fetch round, live Adzuna
+  postings, brief in INR with pay percentiles and skill frequencies.
 - `samples/ambiguous-request/` — "Engineer, Texas": clarifying pause (role + location),
-  resumed answers ("Software Engineer", "Austin, TX"), plan-approval pause, thin city-level
-  results triggering one broaden-and-refetch, brief in USD.
+  resumed answers ("Software Engineer", "Austin, TX"), plan-approval pause, live postings,
+  brief in USD. With live data Austin already returns enough postings, so the broaden retry
+  loop does not fire in this particular run; the tests exercise it against fixtures where a
+  city-scoped search is thin.
 
-Both were produced by `scripts/make_samples.py`; `questions.txt` records the pause
-transcript and `run_notes.json` the full fetch/analysis trace.
+Both were produced by `scripts/make_samples.py` against the live Adzuna API when credentials are
+configured, and against fixtures otherwise; `questions.txt` records the pause transcript and
+`run_notes.json` the full fetch/analysis trace.
 
 ## Known limitations
 

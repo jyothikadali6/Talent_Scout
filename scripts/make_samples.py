@@ -13,7 +13,7 @@ import os
 import sys
 from pathlib import Path
 
-os.environ.setdefault("OFFLINE", "1")
+os.environ.setdefault("OFFLINE", "1" if not os.getenv("ADZUNA_APP_KEY") else "")
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))

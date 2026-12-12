@@ -1,60 +1,60 @@
 {
   "role": "Data Analyst",
   "location": "Bangalore",
-  "summary": "The market for Data Analyst in Bangalore shows 19 relevant postings in the window, with pay disclosed in 90% of them. Median annualised pay sits at INR 1,150,000, with the middle 50% between 1,000,000 and 1,250,000.",
+  "summary": "The market for Data Analyst in Bangalore shows 50 relevant postings in the window, with pay disclosed in 12% of them. Median annualised pay sits at INR 1,100,000, with the middle 50% between 1,100,000 and 1,600,000.",
   "insights": [
     {
-      "text": "19 relevant postings for this role in the analysed window; 9 posted in the last 7 days.",
+      "text": "50 relevant postings for this role in the analysed window; 21 posted in the last 7 days.",
       "confidence": "High",
-      "postings_behind": 19
+      "postings_behind": 50
     },
     {
-      "text": "Top hiring employers: Flipkart (1), Swiggy (1), Zoho (1).",
+      "text": "Top hiring employers: Eurofins GSC IT DC (3), Smiths Detection (2), Euromonitor (2).",
       "confidence": "High",
-      "postings_behind": 19
+      "postings_behind": 50
     },
     {
-      "text": "Pay is disclosed in 17/19 postings (90%); annualised middle 50% spans INR 1,000,000 to 1,250,000.",
-      "confidence": "High",
-      "postings_behind": 17
-    },
-    {
-      "text": "SQL appears in 19 postings (100%).",
-      "confidence": "High",
-      "postings_behind": 19
-    },
-    {
-      "text": "Python appears in 13 postings (68%).",
+      "text": "Pay is disclosed in 6/50 postings (12%); annualised middle 50% spans INR 1,100,000 to 1,600,000.",
       "confidence": "Medium",
-      "postings_behind": 13
+      "postings_behind": 6
     },
     {
-      "text": "Excel appears in 8 postings (42%).",
-      "confidence": "Medium",
-      "postings_behind": 8
+      "text": "SQL appears in 4 postings (8%).",
+      "confidence": "Low",
+      "postings_behind": 4
+    },
+    {
+      "text": "Power BI appears in 2 postings (4%).",
+      "confidence": "Low",
+      "postings_behind": 2
+    },
+    {
+      "text": "Statistics appears in 2 postings (4%).",
+      "confidence": "Low",
+      "postings_behind": 2
     }
   ],
   "recommendations": {
     "job_title": "Data Analyst",
-    "salary_band": "INR 1,000,000 - 1,250,000 per year (median 1,150,000)",
+    "salary_band": "INR 1,100,000 - 1,600,000 per year (median 1,100,000)",
     "top_skills": [
       "SQL",
-      "Python",
-      "Excel",
-      "Statistics"
+      "Power BI",
+      "Statistics",
+      "Python"
     ],
     "rationale": "Derived directly from posting frequencies and pay percentiles."
   },
   "hiring_outlook": "Competitive",
-  "outlook_reason": "19 active postings with a disclosed-pay median of INR 1,150,000; a contested market.",
+  "outlook_reason": "Employers disclose pay in only 12% of postings, common in markets where many employers chase the same profile.",
   "run_notes": {
     "questions_asked": [],
     "answers_given": [],
-    "postings_analysed": 19,
+    "postings_analysed": 50,
     "assumptions": [
       "Salaries normalised to annual figures using 2080 hours/year and 12 months/year.",
       "Currencies converted with static rates into INR.",
-      "25 duplicate or off-target postings removed.",
+      "3 duplicate or off-target postings removed.",
       "0 fetched postings excluded as off-topic for the final role focus."
     ]
   }

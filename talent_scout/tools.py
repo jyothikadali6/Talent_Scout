@@ -23,6 +23,13 @@ ADZUNA_BASE = "https://api.adzuna.com/v1/api/jobs"
 _TIMEOUT = 15
 _ATTEMPTS = 3
 
+# Adzuna omits salary_currency on many results; the endpoint's country is the
+# reliable currency signal, so map it here and default compacted postings to it.
+_COUNTRY_CURRENCY = {
+    "us": "USD", "gb": "GBP", "in": "INR", "de": "EUR", "fr": "EUR",
+    "ca": "CAD", "au": "AUD", "nl": "EUR", "es": "EUR", "it": "EUR",
+}
+
 
 def _credentials() -> tuple[str | None, str | None]:
     return os.getenv("ADZUNA_APP_ID"), os.getenv("ADZUNA_APP_KEY")
@@ -38,7 +45,8 @@ def _adzuna_call(params: dict) -> dict:
         "where": params.get("where", ""),
         "max_days_old": params.get("days_back", 30),
         "results_per_page": min(params.get("max_results", 50), 50),
-        "page": params.get("page", 1),
+        # NOTE: paging lives in the URL path (/search/<page>), not as a query
+        # param -- Adzuna returns HTTP 400 for a stray `page` parameter.
         "sort_by": "relevance",
     }
     last_error = None
@@ -60,7 +68,7 @@ def _adzuna_call(params: dict) -> dict:
     return {"error": f"adzuna unavailable after retries: {last_error}", "results": []}
 
 
-def _compact(result: dict) -> dict:
+def _compact(result: dict, country: str) -> dict:
     """Project an Adzuna hit to the posting shape the rest of the graph uses."""
     salary_min = result.get("salary_min")
     salary_max = result.get("salary_max")
@@ -76,12 +84,13 @@ def _compact(result: dict) -> dict:
         "created": str(result.get("created", "") or "")[:10],
         "salary_min": salary_min,
         "salary_max": salary_max,
-        "salary_currency": result.get("salary_currency"),
+        "salary_currency": result.get("salary_currency")
+        or _COUNTRY_CURRENCY.get(country, "USD"),
         # Adzuna exposes salary_isannual; fall back to inferring from magnitude.
         "salary_period": "annual" if result.get("salary_isannual") else None,
         "description": " ".join(
             str(result.get("description", "") or "").split()
-        )[:600],
+        )[:1500],
     }
 
 
@@ -108,6 +117,7 @@ def search_jobs(
         os.getenv("OFFLINE", "").lower() in ("1", "true", "yes")
         or not all(_credentials())
     )
+    country = (country or "us").lower()
     if use_fixtures:
         postings = fixtures.fixture_search(what, where)
         return json.dumps({"count": len(postings), "postings": postings})
@@ -123,5 +133,5 @@ def search_jobs(
     )
     if "error" in payload:
         return json.dumps({"error": payload["error"], "count": 0, "postings": []})
-    postings = [_compact(r) for r in payload.get("results", [])]
+    postings = [_compact(r, country) for r in payload.get("results", [])]
     return json.dumps({"count": payload.get("count", len(postings)), "postings": postings})

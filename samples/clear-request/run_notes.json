@@ -1,84 +1,64 @@
 {
   "questions": [],
   "clarification": [],
-  "postings_used": 19,
-  "raw_fetched": 44,
-  "dedupe_removed": 25,
+  "postings_used": 50,
+  "raw_fetched": 53,
+  "dedupe_removed": 3,
   "fetch_rounds": 1,
   "analysis": {
-    "postings_total": 19,
-    "fresh_7d": 9,
-    "fresh_30d": 18,
+    "postings_total": 50,
+    "fresh_7d": 21,
+    "fresh_30d": 50,
     "top_employers": [
       {
-        "employer": "Flipkart",
-        "count": 1
+        "employer": "Eurofins GSC IT DC",
+        "count": 3
       },
       {
-        "employer": "Swiggy",
-        "count": 1
+        "employer": "Smiths Detection",
+        "count": 2
       },
       {
-        "employer": "Zoho",
-        "count": 1
+        "employer": "Euromonitor",
+        "count": 2
       },
       {
-        "employer": "Mu Sigma",
-        "count": 1
+        "employer": "HyrHub",
+        "count": 2
       },
       {
-        "employer": "PhonePe",
-        "count": 1
+        "employer": "Labcorp",
+        "count": 2
       }
     ],
     "salary": {
-      "disclosed": 17,
-      "share_disclosed": 0.895,
-      "median": 1150000.0,
-      "p25": 1000000.0,
-      "p75": 1250000.0,
+      "disclosed": 6,
+      "share_disclosed": 0.12,
+      "median": 1100000.0,
+      "p25": 1100000.0,
+      "p75": 1600000.0,
       "currency": "INR"
     },
     "top_skills": [
       {
         "skill": "SQL",
-        "count": 19,
-        "share": 1.0
+        "count": 4,
+        "share": 0.08
       },
       {
-        "skill": "Python",
-        "count": 13,
-        "share": 0.684
-      },
-      {
-        "skill": "Excel",
-        "count": 8,
-        "share": 0.421
+        "skill": "Power BI",
+        "count": 2,
+        "share": 0.04
       },
       {
         "skill": "Statistics",
-        "count": 5,
-        "share": 0.263
-      },
-      {
-        "skill": "Tableau",
-        "count": 3,
-        "share": 0.158
-      },
-      {
-        "skill": "Communication",
-        "count": 3,
-        "share": 0.158
-      },
-      {
-        "skill": "Airflow",
         "count": 2,
-        "share": 0.105
+        "share": 0.04
       },
       {
-        "skill": "ETL",
+        "skill": "Python",
         "count": 2,
-        "share": 0.105
+        "share": 0.04
       }
     ],
     "batches": 1,

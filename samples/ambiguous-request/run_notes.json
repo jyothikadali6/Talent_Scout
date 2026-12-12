@@ -21,73 +21,99 @@
       "field": "location"
     }
   ],
-  "postings_used": 14,
-  "raw_fetched": 88,
-  "dedupe_removed": 74,
-  "fetch_rounds": 2,
+  "postings_used": 51,
+  "raw_fetched": 70,
+  "dedupe_removed": 19,
+  "fetch_rounds": 1,
   "analysis": {
-    "postings_total": 14,
-    "fresh_7d": 7,
-    "fresh_30d": 14,
+    "postings_total": 51,
+    "fresh_7d": 36,
+    "fresh_30d": 51,
     "top_employers": [
       {
-        "employer": "Oracle",
-        "count": 1
+        "employer": "Elastic",
+        "count": 12
       },
       {
-        "employer": "Atlassian",
-        "count": 1
+        "employer": "Charles Schwab",
+        "count": 3
       },
       {
-        "employer": "Indeed",
-        "count": 1
+        "employer": "Oracle Corporation",
+        "count": 3
+      },
+      {
+        "employer": "Procore",
+        "count": 3
       },
       {
         "employer": "IBM",
-        "count": 1
-      },
-      {
-        "employer": "HPE",
-        "count": 1
+        "count": 2
       }
     ],
     "salary": {
-      "disclosed": 14,
+      "disclosed": 51,
       "share_disclosed": 1.0,
-      "median": 130000.0,
-      "p25": 117000.0,
-      "p75": 150000.0,
+      "median": 150000.0,
+      "p25": 122989.39,
+      "p75": 184958.33,
       "currency": "USD"
     },
     "top_skills": [
       {
+        "skill": "C++",
+        "count": 5,
+        "share": 0.098
+      },
+      {
         "skill": "Java",
-        "count": 7,
-        "share": 0.5
+        "count": 5,
+        "share": 0.098
       },
       {
         "skill": "Python",
-        "count": 6,
-        "share": 0.429
+        "count": 4,
+        "share": 0.078
       },
       {
-        "skill": "AWS",
-        "count": 5,
-        "share": 0.357
-      },
-      {
-        "skill": "SQL",
+        "skill": "Linux",
         "count": 3,
-        "share": 0.214
+        "share": 0.059
       },
       {
-        "skill": "C++",
+        "skill": "Communication",
+        "count": 3,
+        "share": 0.059
+      },
+      {
+        "skill": "TypeScript",
         "count": 2,
-        "share": 0.143
+        "share": 0.039
+      },
+      {
+        "skill": "ETL",
+        "count": 2,
+        "share": 0.039
+      },
+      {
+        "skill": "Machine Learning",
+        "count": 2,
+        "share": 0.039
+      },
+      {
+        "skill": "GCP",
+        "count": 2,
+        "share": 0.039
+      },
+      {
+        "skill": "JavaScript",
+        "count": 2,
+        "share": 0.039
       }
     ],
-    "batches": 1,
+    "batches": 2,
     "batch_modes": [
+      "lexicon fallback",
       "lexicon fallback"
     ]
   }
