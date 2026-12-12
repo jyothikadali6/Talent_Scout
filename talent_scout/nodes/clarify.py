@@ -153,16 +153,17 @@ def clarify_node(state: dict) -> dict:
             continue
 
         if field == "role":
-            # Append the specialism to the original role rather than replacing it.
-            # "Software engineer" + answer "Backend" -> "Backend Software Engineer"
-            original = request["role"]
-            # Only update if the answer adds meaningful words not already in role
+            # If the answer is already a complete role title, use it directly.
+            # Only prepend if the answer is a single modifier word.
+            original     = request["role"]
             answer_words = set(re.findall(r"[a-z]+", answer.lower()))
             orig_words   = set(re.findall(r"[a-z]+", original.lower()))
-            new_words    = answer_words - orig_words
-            if new_words:
+            if answer_words <= orig_words or len(answer_words) >= 2:
+                # Answer is a full title or already contained — replace cleanly
+                request["role"] = answer
+            else:
+                # Single new word (e.g. "Backend") — prefix to original
                 request["role"] = f"{answer} {original}".strip()
-            # else keep original — answer was already contained
 
         elif field == "location":
             # Only narrow down, never widen.
