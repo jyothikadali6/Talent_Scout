@@ -3,23 +3,28 @@
 **Role:** Data Analyst · **Location:** Bangalore
 
 ## Summary
-The talent market for Data Analysts in Bangalore reflects moderate activity with 48 postings analyzed over the past 30 days. Salary transparency is notably low at just 6.2%, and key skills like SQL and Agile dominate the requirements.
+The market for Data Analyst in Bangalore shows 19 relevant postings in the window, with pay disclosed in 90% of them. Median annualised pay sits at INR 1,150,000, with the middle 50% between 1,000,000 and 1,250,000.
 
 ## Insights
-- [Low] Out of 48 total postings, 3 disclosed salary details, revealing a median salary of INR 1,450,000 per year. _(behind 3 postings)_
-- [Low] SQL is the most sought-after technical skill, appearing in 3 postings. _(behind 3 postings)_
-- [Low] Agile methodology is also heavily emphasized, appearing in 3 postings. _(behind 3 postings)_
-- [Low] Power BI and Business Intelligence are key visualization requirements, appearing in 2 postings each. _(behind 2 postings)_
+- [High] 19 relevant postings for this role in the analysed window; 9 posted in the last 7 days. _(behind 19 postings)_
+- [High] Top hiring employers: Flipkart (1), Swiggy (1), Zoho (1). _(behind 19 postings)_
+- [High] Pay is disclosed in 17/19 postings (90%); annualised middle 50% spans INR 1,000,000 to 1,250,000. _(behind 17 postings)_
+- [High] SQL appears in 19 postings (100%). _(behind 19 postings)_
+- [Medium] Python appears in 13 postings (68%). _(behind 13 postings)_
+- [Medium] Excel appears in 8 postings (42%). _(behind 8 postings)_
 
 ## Recommendations
 - **Suggested job title:** Data Analyst
-- **Salary band:** INR 700,000 - 1,600,000 per year
-- **Lead the JD with:** SQL, Agile, Power BI, Business Intelligence, Data Engineering
-- _Rationale:_ Based on the p25 to p75 salary spread from disclosed postings and the top mentioned technical and methodology competencies in Bangalore.
+- **Salary band:** INR 1,000,000 - 1,250,000 per year (median 1,150,000)
+- **Lead the JD with:** SQL, Python, Excel, Statistics
+- _Rationale:_ Derived directly from posting frequencies and pay percentiles.
 
 ## Hiring outlook
-**Competitive** — With 48 active postings in 30 days and strong participation from major employers like HSBC and IBM, competition for skilled data talent in Bangalore is robust.
+**Competitive** — 19 active postings with a disclosed-pay median of INR 1,150,000; a contested market.
 
 ## Run notes
-- Postings analysed: 48
-- Assumption: Salary data is representative despite the low disclosure rate of 6.2%.
+- Postings analysed: 19
+- Assumption: Salaries normalised to annual figures using 2080 hours/year and 12 months/year.
+- Assumption: Currencies converted with static rates into INR.
+- Assumption: 3 duplicate or off-target postings removed.
+- Assumption: 0 fetched postings excluded as off-topic for the final role focus.

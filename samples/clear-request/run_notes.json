@@ -1,89 +1,89 @@
 {
   "questions": [],
   "clarification": [],
-  "postings_used": 48,
-  "raw_fetched": 50,
-  "dedupe_removed": 2,
+  "postings_used": 19,
+  "raw_fetched": 22,
+  "dedupe_removed": 3,
   "fetch_rounds": 1,
   "analysis": {
-    "postings_total": 48,
-    "fresh_7d": 19,
-    "fresh_30d": 48,
+    "postings_total": 19,
+    "fresh_7d": 9,
+    "fresh_30d": 18,
     "top_employers": [
       {
-        "employer": "Smiths Detection",
-        "count": 2
+        "employer": "Flipkart",
+        "count": 1
       },
       {
-        "employer": "Eurofins GSC IT DC",
-        "count": 2
+        "employer": "Swiggy",
+        "count": 1
       },
       {
-        "employer": "India\u2019s first online school",
-        "count": 2
+        "employer": "Zoho",
+        "count": 1
       },
       {
-        "employer": "HSBC",
-        "count": 2
+        "employer": "Mu Sigma",
+        "count": 1
       },
       {
-        "employer": "Epsilon",
-        "count": 2
+        "employer": "PhonePe",
+        "count": 1
       }
     ],
     "salary": {
-      "disclosed": 3,
-      "share_disclosed": 0.062,
-      "median": 1450000.0,
-      "p25": 700000.0000000001,
-      "p75": 1600000.0,
+      "disclosed": 17,
+      "share_disclosed": 0.895,
+      "median": 1150000.0,
+      "p25": 1000000.0,
+      "p75": 1250000.0,
       "currency": "INR"
     },
     "top_skills": [
       {
         "skill": "SQL",
+        "count": 19,
+        "share": 1.0
+      },
+      {
+        "skill": "Python",
+        "count": 13,
+        "share": 0.684
+      },
+      {
+        "skill": "Excel",
+        "count": 8,
+        "share": 0.421
+      },
+      {
+        "skill": "Statistics",
+        "count": 5,
+        "share": 0.263
+      },
+      {
+        "skill": "Tableau",
         "count": 3,
-        "share": 0.062
+        "share": 0.158
       },
       {
-        "skill": "Agile",
+        "skill": "Communication",
         "count": 3,
-        "share": 0.062
+        "share": 0.158
       },
       {
-        "skill": "Power BI",
+        "skill": "Airflow",
         "count": 2,
-        "share": 0.042
+        "share": 0.105
       },
       {
-        "skill": "Power Query",
+        "skill": "ETL",
         "count": 2,
-        "share": 0.042
-      },
-      {
-        "skill": "Data Engineering",
-        "count": 2,
-        "share": 0.042
-      },
-      {
-        "skill": "Business Intelligence",
-        "count": 2,
-        "share": 0.042
-      },
-      {
-        "skill": "Servicenow",
-        "count": 2,
-        "share": 0.042
-      },
-      {
-        "skill": "Salesforce",
-        "count": 2,
-        "share": 0.042
+        "share": 0.105
       }
     ],
     "batches": 1,
     "batch_modes": [
-      "llm"
+      "lexicon"
     ]
   }
 }

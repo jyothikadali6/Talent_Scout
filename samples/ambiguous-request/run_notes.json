@@ -1,104 +1,94 @@
 {
   "questions": [
     {
-      "question": "What specific type of engineer are you looking for (e.g., Software, Civil, Mechanical)?",
+      "question": "Which specialism of 'Engineer' should I scout \u2014 for example Software, Civil, Mechanical, or Data?",
       "field": "role"
     },
     {
-      "question": "Could you specify a city or region within Texas?",
+      "question": "'Texas' covers a large area \u2014 should I focus on a specific city or metro, or scout the whole region?",
       "field": "location"
     }
   ],
   "clarification": [
     {
-      "question": "What specific type of engineer are you looking for (e.g., Software, Civil, Mechanical)?",
+      "question": "Which specialism of 'Engineer' should I scout \u2014 for example Software, Civil, Mechanical, or Data?",
       "answer": "Software Engineer",
       "field": "role"
     },
     {
-      "question": "Could you specify a city or region within Texas?",
+      "question": "'Texas' covers a large area \u2014 should I focus on a specific city or metro, or scout the whole region?",
       "answer": "Austin, TX",
       "field": "location"
     }
   ],
-  "postings_used": 50,
-  "raw_fetched": 50,
-  "dedupe_removed": 0,
-  "fetch_rounds": 1,
+  "postings_used": 14,
+  "raw_fetched": 32,
+  "dedupe_removed": 18,
+  "fetch_rounds": 2,
   "analysis": {
-    "postings_total": 50,
-    "fresh_7d": 35,
-    "fresh_30d": 50,
+    "postings_total": 14,
+    "fresh_7d": 7,
+    "fresh_30d": 14,
     "top_employers": [
       {
-        "employer": "Elastic",
-        "count": 12
+        "employer": "Oracle",
+        "count": 1
       },
       {
-        "employer": "Oracle Corporation",
-        "count": 4
+        "employer": "Atlassian",
+        "count": 1
       },
       {
-        "employer": "Charles Schwab",
-        "count": 3
-      },
-      {
-        "employer": "Procore",
-        "count": 3
+        "employer": "Indeed",
+        "count": 1
       },
       {
         "employer": "IBM",
-        "count": 2
+        "count": 1
+      },
+      {
+        "employer": "HPE",
+        "count": 1
       }
     ],
     "salary": {
-      "disclosed": 50,
+      "disclosed": 14,
       "share_disclosed": 1.0,
-      "median": 147700.62,
-      "p25": 118645.02,
-      "p75": 184958.33,
+      "median": 130000.0,
+      "p25": 117000.0,
+      "p75": 150000.0,
       "currency": "USD"
     },
     "top_skills": [
       {
-        "skill": "C++",
-        "count": 5,
-        "share": 0.1
-      },
-      {
         "skill": "Java",
-        "count": 5,
-        "share": 0.1
+        "count": 7,
+        "share": 0.5
       },
       {
         "skill": "Python",
+        "count": 6,
+        "share": 0.429
+      },
+      {
+        "skill": "AWS",
         "count": 5,
-        "share": 0.1
+        "share": 0.357
       },
       {
-        "skill": "Linux",
-        "count": 4,
-        "share": 0.08
+        "skill": "SQL",
+        "count": 3,
+        "share": 0.214
       },
       {
-        "skill": "TypeScript",
+        "skill": "C++",
         "count": 2,
-        "share": 0.04
-      },
-      {
-        "skill": "GCP",
-        "count": 2,
-        "share": 0.04
-      },
-      {
-        "skill": "React",
-        "count": 2,
-        "share": 0.04
+        "share": 0.143
       }
     ],
     "batches": 1,
     "batch_modes": [
-      "llm"
+      "lexicon"
     ]
   }
 }

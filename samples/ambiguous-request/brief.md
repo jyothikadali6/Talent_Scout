@@ -3,27 +3,32 @@
 **Role:** Software Engineer · **Location:** Austin, TX
 
 ## Summary
-The Software Engineer market in Austin, TX exhibits high activity with 50 total postings, all featuring fully disclosed compensation. Elastic leads the hiring volume with 12 open roles, and the overall median salary sits at USD 147,700 per year.
+The market for Software Engineer in Austin, TX shows 14 relevant postings in the window, with pay disclosed in 100% of them. Median annualised pay sits at USD 130,000, with the middle 50% between 117,000 and 150,000.
 
 ## Insights
-- [High] All 50 analysed postings in Austin, TX fully disclose salary details, indicating strong pay transparency. _(behind 50 postings)_
-- [High] Elastic is the most active employer in the market with 12 open positions for Software Engineers. _(behind 12 postings)_
-- [Medium] C++, Java, and Python are the joint top-demanded skills, each appearing in 5 postings. _(behind 5 postings)_
+- [Medium] 14 relevant postings for this role in the analysed window; 7 posted in the last 7 days. _(behind 14 postings)_
+- [Medium] Top hiring employers: Oracle (1), Atlassian (1), Indeed (1). _(behind 14 postings)_
+- [Medium] Pay is disclosed in 14/14 postings (100%); annualised middle 50% spans USD 117,000 to 150,000. _(behind 14 postings)_
+- [Medium] Java appears in 7 postings (50%). _(behind 7 postings)_
+- [Medium] Python appears in 6 postings (43%). _(behind 6 postings)_
+- [Medium] AWS appears in 5 postings (36%). _(behind 5 postings)_
 
 ## Recommendations
 - **Suggested job title:** Software Engineer
-- **Salary band:** USD 118,645 - 184,958 per year
-- **Lead the JD with:** C++, Java, Python, Linux
-- _Rationale:_ The recommended salary band covers the 25th to 75th percentiles of the 50 disclosed postings, while top skills reflect the highest frequency requirements in the Austin market.
+- **Salary band:** USD 117,000 - 150,000 per year (median 130,000)
+- **Lead the JD with:** Java, Python, AWS, SQL
+- _Rationale:_ Derived directly from posting frequencies and pay percentiles.
 
 ## Hiring outlook
-**Competitive** — High hiring volume led by major employers like Elastic competing for a specialized talent pool across 50 active roles.
+**Competitive** — 14 active postings with a disclosed-pay median of USD 130,000; a contested market.
 
 ## Run notes
-- Postings analysed: 50
-- Asked: What specific type of engineer are you looking for (e.g., Software, Civil, Mechanical)?
-- Asked: Could you specify a city or region within Texas?
+- Postings analysed: 14
+- Asked: Which specialism of 'Engineer' should I scout — for example Software, Civil, Mechanical, or Data?
+- Asked: 'Texas' covers a large area — should I focus on a specific city or metro, or scout the whole region?
 - Answer: Software Engineer
 - Answer: Austin, TX
-- Assumption: Salaries are annualized in USD
-- Assumption: All 50 postings represent distinct active headcount needs
+- Assumption: Salaries normalised to annual figures using 2080 hours/year and 12 months/year.
+- Assumption: Currencies converted with static rates into USD.
+- Assumption: 18 duplicate or off-target postings removed.
+- Assumption: 0 fetched postings excluded as off-topic for the final role focus.
