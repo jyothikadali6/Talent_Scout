@@ -105,7 +105,7 @@ def plan_node(state: dict) -> dict:
     """Draft (or redraft after feedback) the search plan."""
     request = dict(state["request"])
 
-    # Auto-detect currency from location when left blank
+    # Re-resolve currency after location may have been updated by clarification
     if not request.get("currency"):
         request["currency"] = _currency_for(request.get("location", ""), None)
 

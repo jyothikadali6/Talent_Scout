@@ -180,6 +180,12 @@ def clarify_node(state: dict) -> dict:
             "field":    field,
         })
 
+    # Re-infer currency from the updated location (Texas→Austin,TX = still USD,
+    # India→Bangalore = INR). Only overwrite if user didn't explicitly set it.
+    if not request.get("currency"):
+        from ..nodes.plan import _currency_for
+        request["currency"] = _currency_for(request.get("location", ""), None)
+
     return {
         "request":       request,
         "clarification": clarification,

@@ -42,9 +42,11 @@ def save_preferences(store: InMemoryStore, user_id: str, prefs: dict) -> None:
 
 
 def prefs_from_request(request: dict) -> dict:
-    """Extract the preference fields worth persisting from a completed request."""
+    """Extract the preference fields worth persisting from a completed request.
+    Currency is NOT saved — it's inferred from location each run, not a stable preference.
+    """
     return {
         k: request.get(k)
-        for k in ("currency", "seniority", "work_mode")
+        for k in ("seniority", "work_mode")   # currency excluded intentionally
         if request.get(k)
     }
