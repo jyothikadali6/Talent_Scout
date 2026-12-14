@@ -118,10 +118,17 @@ def analyse_batch(state: dict) -> dict:
 
 def merge_batches(state: dict) -> dict:
     """Merge all parallel batch results into final market statistics."""
-    plan         = state.get("plan") or {}
-    postings     = [p for p in state.get("postings", []) if _relevant(p, plan)]
+    plan          = state.get("plan") or {}
+    postings      = [p for p in state.get("postings", []) if _relevant(p, plan)]
     batch_results = state.get("batch_results") or []
-    currency     = (state.get("request") or {}).get("currency", "USD")
+
+    # Read currency from request; fall back to inferring from location so
+    # Bangalore always gets INR even when the web form sent an empty string.
+    request  = state.get("request") or {}
+    currency = request.get("currency") or ""
+    if not currency:
+        from ..nodes.plan import _currency_for
+        currency = _currency_for(request.get("location", ""), None)
 
     # Merge all per-batch skills dicts into one
     merged: dict[str, list[str]] = {}

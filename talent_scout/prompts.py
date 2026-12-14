@@ -61,6 +61,7 @@ postings. Rules:
 - Be specific to the role and location. No generic filler."""
 
 BRIEF_USER = """Hiring request: {role} in {location}
+Currency for ALL salary figures: {currency} (use this currency only — never convert to USD unless {currency} IS USD)
 
 Computed statistics from {total} postings:
 {stats}
@@ -70,4 +71,4 @@ Sample posting titles:
 
 Clarification answers given earlier: {clarifications}
 
-Write the market brief."""
+Write the market brief. All salary figures must be in {currency}."""

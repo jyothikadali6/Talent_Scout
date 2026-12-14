@@ -124,10 +124,19 @@ def _confidence(count: int) -> str:
 
 def brief_node(state: dict) -> dict:
     """Produce the structured brief; retry malformed output, then fall back."""
-    stats = state["analysis"]
+    stats   = state["analysis"]
     request = state["request"]
     postings = [p for p in state.get("postings", []) if _relevant(p, state.get("plan") or {})]
-    total = stats["postings_total"]
+    total   = stats["postings_total"]
+
+    # Ensure currency is always resolved — never let it default to USD silently
+    currency = request.get("currency") or ""
+    if not currency:
+        from ..nodes.plan import _currency_for
+        currency = _currency_for(request.get("location", ""), None)
+        # Write it back so fallback brief and run notes use the same currency
+        request = dict(request)
+        request["currency"] = currency
 
     brief = None
     runner = structured_llm(Brief)
@@ -147,6 +156,7 @@ def brief_node(state: dict) -> dict:
                         prompts.BRIEF_USER.format(
                             role=request["role"],
                             location=request["location"],
+                            currency=currency,
                             total=total,
                             stats=json.dumps(stats, indent=2),
                             titles=titles or "none",
